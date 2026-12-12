@@ -1,0 +1,6 @@
+*
+imgs
+**/*.pyc
+!t*
+!*.py
+!.gitignore

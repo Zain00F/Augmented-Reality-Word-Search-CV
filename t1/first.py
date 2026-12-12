@@ -1,5 +1,4 @@
 import cv2 as cv
-# import numpy as np
 import os
 
 def load_image(image_name):
@@ -12,7 +11,6 @@ def process_image(image):
     gray_image = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
     blurred_image = cv.GaussianBlur(gray_image, (5, 5), 0)
     edges = cv.Canny(blurred_image, 50, 150)
-    
     return edges
 
 if __name__ == "__main__":
