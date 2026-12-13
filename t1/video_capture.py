@@ -18,7 +18,7 @@ class Video:
             self.cap = cv.VideoCapture(int(source))
             self.cap.set(cv.CAP_PROP_FRAME_WIDTH, width)
             self.cap.set(cv.CAP_PROP_FRAME_HEIGHT, height)
-            self.cap.set(cv.CAP_PROP_BUFFERSIZE, 1)  # Prevent stale frame lag
+            self.cap.set(cv.CAP_PROP_BUFFERSIZE, 1)  
         elif path.is_dir():
             exts = {".png", ".jpg", ".jpeg", ".bmp"}
             self._images = sorted(p for p in path.iterdir() if p.suffix.lower() in exts)
@@ -46,6 +46,7 @@ class Video:
     def stream(self) -> None:
         window_name = "VideoSource Stream"
         cv.namedWindow(window_name, cv.WINDOW_NORMAL)
+        now = time.perf_counter()
         try:
             for frame in self:
                 cv.imshow(window_name, frame)

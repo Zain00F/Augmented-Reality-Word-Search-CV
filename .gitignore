@@ -4,3 +4,6 @@ imgs
 !t*
 !*.py
 !.gitignore
+!common
+!tests
+!*.md
