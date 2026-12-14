@@ -4,7 +4,7 @@
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -16,7 +16,7 @@ from t2.grid_detector import GridDetector
 OUT = "data/t2_evidence/03_candidates"
 os.makedirs(OUT, exist_ok=True)
 
-for path in sorted(glob.glob("data/t2_samples/*")):
+for path in sorted(glob.glob("data/t2_samples/*.png")):
     name = os.path.splitext(os.path.basename(path))[0]
     frame = cv2.imread(path)
     s = cfg.DETECTION_MAX_SIDE / max(frame.shape[:2])

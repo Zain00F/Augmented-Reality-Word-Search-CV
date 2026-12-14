@@ -51,6 +51,28 @@ def _regularity(runs: List[Tuple[int, int]]) -> float:
     return float(max(0.0, 1.0 - np.std(d) / (np.mean(d) + 1e-6)))
 
 
+def estimate_count_by_period(profile: np.ndarray, min_n: int = 8, max_n: int = 16, full_len_factor: float = 1.0):
+    x = profile.astype(np.float64)
+    x = x - x.mean()
+    L = len(x)
+    denom = float(np.dot(x, x))
+    if L < 32 or denom < 1e-9:
+        return 0, 0.0
+    ac = np.correlate(x, x, mode="full")[L - 1:] / denom
+    lo = max(2, int(L / (max_n + 1)))
+    hi = min(L - 1, int(L / (min_n - 0.5)))
+    if hi <= lo:
+        return 0, 0.0
+    lag = lo + int(np.argmax(ac[lo:hi + 1]))
+    peak = ac[lag]
+    for l in range(lo, hi + 1):
+        is_peak = ac[l] >= ac[l - 1] and ac[l] >= ac[min(l + 1, L - 1)]
+        if is_peak and ac[l] >= 0.9 * peak:
+            lag = l
+            break
+    return int(round(L * full_len_factor / lag)), float(ac[lag])
+
+
 class GridDetector:
     def __init__(self):
         self.candidates: List[Candidate] = []
@@ -59,8 +81,7 @@ class GridDetector:
         blur = cv2.GaussianBlur(gray, (5, 5), 0)
         k = int(min(gray.shape) / 20) | 1
         binary = cv2.adaptiveThreshold(blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-                                       cv2.THRESH_BINARY_INV, k, 10)
-        
+                                        cv2.THRESH_BINARY_INV, k, 10)
         binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
         return binary
 
@@ -86,17 +107,18 @@ class GridDetector:
         my, mx = int(h * cfg.SCORING_INNER_MARGIN), int(w * cfg.SCORING_INNER_MARGIN)
         inner = warp[my:h - my, mx:w - mx]
         if inner.size == 0:
-            cand.reason = "empty inner"; return cand
-      
+             cand.reason = "empty inner"; return cand
         _, ink = cv2.threshold(inner, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-        col_runs = _runs(ink.sum(axis=0) / 255.0)
-        row_runs = _runs(ink.sum(axis=1) / 255.0)
-        cand.n_cols_est, cand.n_rows_est = len(col_runs), len(row_runs)
-        cand.regularity = min(_regularity(col_runs), _regularity(row_runs))
+        n_cols, sc = estimate_count_by_period(ink.sum(axis=0) / 255.0, cfg.GRID_MIN_COLS, cfg.GRID_MAX_COLS, 1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN))
+        n_rows, sr = estimate_count_by_period(ink.sum(axis=1) / 255.0, cfg.GRID_MIN_ROWS, cfg.GRID_MAX_ROWS, 1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN))
+        cand.n_cols_est, cand.n_rows_est = n_cols, n_rows
+        cand.regularity = min(sc, sr)
         in_range = (cfg.GRID_MIN_COLS <= cand.n_cols_est <= cfg.GRID_MAX_COLS and
                     cfg.GRID_MIN_ROWS <= cand.n_rows_est <= cfg.GRID_MAX_ROWS)
         if not in_range:
             cand.reason = f"rows/cols out of range ({cand.n_rows_est}x{cand.n_cols_est})"
+        elif cand.regularity < cfg.MIN_PERIODICITY_STRENGTH:
+            cand.reason = f"weak periodicity ({cand.regularity:.2f})"
         else:
             cand.valid = True
             cand.score = cand.regularity
