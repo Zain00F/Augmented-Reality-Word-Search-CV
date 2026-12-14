@@ -66,10 +66,18 @@ def main() -> None:
 
                     timings = StageTimings()
 
+
+
+
+
+
+
+
+
                     t0 = time.perf_counter()
                     packet = preprocessor.process(raw_frame)
                     timings.t1_ms = (time.perf_counter() - t0) * 1000.0
-
+    # insert T2, T3, T4, T5 processing here when those modules are implemented
                     # t0 = time.perf_counter()
                     # grid = t2_detector.detect(packet)
                     # timings.t2_ms = (time.perf_counter() - t0) * 1000.0
@@ -85,6 +93,15 @@ def main() -> None:
                     # t0 = time.perf_counter()
                     # rendered = t5_renderer.render(packet, tracking)
                     # timings.t5_ms = (time.perf_counter() - t0) * 1000.0
+
+
+
+
+
+
+
+
+
 
                     now = time.perf_counter()
                     dt = now - prev_time

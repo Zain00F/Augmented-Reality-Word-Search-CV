@@ -3,6 +3,7 @@ imgs
 **/*.pyc
 !t*
 !*.py
+!*.data
 !.gitignore
 !common
 !tests
