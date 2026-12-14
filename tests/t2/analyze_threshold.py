@@ -1,5 +1,6 @@
 import json
 import sys
+import time
 from pathlib import Path
 import cv2
 import numpy as np
@@ -9,16 +10,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from common import config as cfg
+from common.config import PREPROCESS_CFG
+from common.models import FramePacket
+from t1.preprocess import Preprocessor
 from t2.grid_detector import GridDetector
 
 
-def prepare_gray(img_path: Path) -> np.ndarray | None:
+def make_packet(img_path: Path, prep: Preprocessor) -> FramePacket | None:
     frame = cv2.imread(str(img_path))
     if frame is None:
         return None
-    scale = cfg.DETECTION_MAX_SIDE / max(frame.shape[:2])
-    det = cv2.resize(frame, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-    return cv2.cvtColor(det, cv2.COLOR_BGR2GRAY)
+    return prep.process(frame)
 
 
 def summarize(values: list[float], name: str):
@@ -43,6 +45,7 @@ def main():
     with open(gt_path, "r", encoding="utf-8") as f:
         gt = json.load(f)
 
+    prep = Preprocessor(PREPROCESS_CFG)
     pos_max_regs = []
     neg_max_regs = []
 
@@ -51,35 +54,39 @@ def main():
         img_path = samples_dir / filename
         if not img_path.exists():
             continue
-        gray = prepare_gray(img_path)
-        if gray is None:
+        packet = make_packet(img_path, prep)
+        if packet is None:
             print(f"[SKIP] {filename}")
             continue
 
         label = meta.get("label", "positive" if "n_rows" in meta else "negative")
         detector = GridDetector()
-        selected = detector.detect(gray)
+        res = detector.detect(packet)
 
         regs = [c.regularity for c in detector.candidates]
         max_reg = max(regs) if regs else 0.0
-        sel_reg = selected.regularity if selected is not None else 0.0
+        valid_cands = [c for c in detector.candidates if c.valid]
+        sel_reg = max((c.regularity for c in valid_cands), default=0.0) if res.found else 0.0
 
         if label == "positive":
             pos_max_regs.append(max_reg)
         else:
             neg_max_regs.append(max_reg)
 
-        extra = f"neg_type={meta.get('neg_type')}" if label == "negative" else f"true={meta.get('n_rows')}x{meta.get('n_cols')}"
+        extra = (
+            f"neg_type={meta.get('neg_type')}"
+            if label == "negative"
+            else f"true={meta.get('n_rows')}x{meta.get('n_cols')}"
+        )
         print(
             f"{filename:28s} | {label:8s} | cands={len(detector.candidates):2d} | "
-            f"max_reg={max_reg:.3f} | sel_reg={sel_reg:.3f} | {extra}"
+            f"max_reg={max_reg:.3f} | sel_reg={sel_reg:.3f} | found={res.found} | {extra}"
         )
 
     print("\n=== Distribution Summary (max regularity per image) ===")
     summarize(pos_max_regs, "Positives")
     summarize(neg_max_regs, "Negatives")
 
-    # البحث عن عتبة تقيس معدل الخطأ عبر مجال [0.05 .. 0.95]
     best_th = cfg.MIN_PERIODICITY_STRENGTH
     best_acc = -1.0
     for th in np.linspace(0.05, 0.95, 181):

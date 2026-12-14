@@ -9,7 +9,8 @@ import json
 import os
 import cv2
 import numpy as np
-from common import config as cfg
+from common.config import PREPROCESS_CFG
+from t1.preprocess import Preprocessor
 from t2.grid_detector import GridDetector
 
 folder = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "data" / "t2_samples")
@@ -17,6 +18,7 @@ gt_path = os.path.join(folder, "ground_truth.json")
 with open(gt_path, encoding="utf-8") as f:
     gt = json.load(f)
 
+prep = Preprocessor(PREPROCESS_CFG)
 n_pos = n_neg = 0
 n_found_pos = n_ok_size = 0
 n_rejected_neg = 0
@@ -29,46 +31,47 @@ for name, t in sorted(gt.items()):
         continue
 
     h, w = f.shape[:2]
-    s = cfg.DETECTION_MAX_SIDE / max(h, w)
-    g = cv2.cvtColor(cv2.resize(f, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+    packet = prep.process(f)
 
     label = t.get("label", "positive" if "corners_xy" in t else "negative")
     d = GridDetector()
-    b = d.detect(g)
+    res = d.detect(packet)
+
+    valid_cands = [c for c in d.candidates if c.valid]
+    strength = max((c.regularity for c in valid_cands), default=0.0)
 
     if label == "negative":
         n_neg += 1
-        if b is None:
+        if not res.found:
             n_rejected_neg += 1
-            print(f"{name}: NEGATIVE -> correctly REJECTED")
+            print(f"{name}: NEGATIVE -> correctly REJECTED ({res.rejection_reason})")
         else:
-            print(f"{name}: NEGATIVE -> FALSE POSITIVE (est={b.n_rows_est}x{b.n_cols_est} reg={b.regularity:.2f})")
+            print(f"{name}: NEGATIVE -> FALSE POSITIVE (est={res.rows}x{res.cols} reg={strength:.2f})")
         continue
 
-    # عيّنة موجبة (positive)
     n_pos += 1
     corners_gt = t.get("corners_xy")
     inside = True
     if corners_gt is not None:
         inside = all(0 <= x < w and 0 <= y < h for x, y in corners_gt)
 
-    if b is None:
-        print(f"{name}: POSITIVE -> NOT FOUND")
+    if not res.found or res.corners_original is None:
+        print(f"{name}: POSITIVE -> NOT FOUND ({res.rejection_reason})")
         continue
 
     n_found_pos += 1
     true_rows, true_cols = t.get("n_rows"), t.get("n_cols")
-    ok = (b.n_rows_est, b.n_cols_est) == (true_rows, true_cols)
+    ok = (res.rows, res.cols) == (true_rows, true_cols)
     n_ok_size += int(ok)
 
     err_str = ""
     if corners_gt is not None:
-        err = np.linalg.norm(b.corners_detection / s - np.array(corners_gt), axis=1)
+        err = np.linalg.norm(res.corners_original - np.array(corners_gt), axis=1)
         err_str = f" corner_err mean={err.mean():.1f}px max={err.max():.1f}px"
 
     print(
-        f"{name}: est={b.n_rows_est}x{b.n_cols_est} true={true_rows}x{true_cols} "
-        f"{'OK' if ok else 'WRONG'} strength={b.regularity:.2f}{err_str}"
+        f"{name}: est={res.rows}x{res.cols} true={true_rows}x{true_cols} "
+        f"{'OK' if ok else 'WRONG'} strength={strength:.2f}{err_str}"
         f"{'' if inside else '  [unvalid sample: angle not available]'}"
     )
 

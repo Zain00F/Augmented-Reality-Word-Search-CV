@@ -3,7 +3,7 @@ import numpy as np
 from typing import List, Optional, Tuple
 
 from common import config as cfg
-from common.models import Candidate
+from common.models import Candidate, FramePacket, GridResult 
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
@@ -31,13 +31,14 @@ def _runs(profile: np.ndarray) -> List[Tuple[int, int]]:
     p = cv2.GaussianBlur(profile.astype(np.float32).reshape(1, -1), (0, 0), 1.0).ravel()
     p8 = cv2.normalize(p, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     t, _ = cv2.threshold(p8.reshape(1, -1), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    on = p8 > t * 0.5         
+    on = p8 > t * 0.5
     runs, start = [], None
     for i, v in enumerate(on):
         if v and start is None:
             start = i
         elif not v and start is not None:
-            runs.append((start, i - 1)); start = None
+            runs.append((start, i - 1))
+            start = None
     if start is not None:
         runs.append((start, len(on) - 1))
     return runs
@@ -76,14 +77,7 @@ def estimate_count_by_period(profile: np.ndarray, min_n: int = 8, max_n: int = 1
 class GridDetector:
     def __init__(self):
         self.candidates: List[Candidate] = []
-
-    def preprocess_for_contours(self, gray: np.ndarray) -> np.ndarray:
-        blur = cv2.GaussianBlur(gray, (5, 5), 0)
-        k = int(min(gray.shape) / 20) | 1
-        binary = cv2.adaptiveThreshold(blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-                                        cv2.THRESH_BINARY_INV, k, 10)
-        binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-        return binary
+        self._binary: Optional[np.ndarray] = None
 
     def find_contours(self, binary: np.ndarray):
         cs, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
@@ -107,14 +101,27 @@ class GridDetector:
         my, mx = int(h * cfg.SCORING_INNER_MARGIN), int(w * cfg.SCORING_INNER_MARGIN)
         inner = warp[my:h - my, mx:w - mx]
         if inner.size == 0:
-             cand.reason = "empty inner"; return cand
+            cand.reason = "empty inner"
+            return cand
         _, ink = cv2.threshold(inner, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-        n_cols, sc = estimate_count_by_period(ink.sum(axis=0) / 255.0, cfg.GRID_MIN_COLS, cfg.GRID_MAX_COLS, 1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN))
-        n_rows, sr = estimate_count_by_period(ink.sum(axis=1) / 255.0, cfg.GRID_MIN_ROWS, cfg.GRID_MAX_ROWS, 1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN))
+        n_cols, sc = estimate_count_by_period(
+            ink.sum(axis=0) / 255.0,
+            cfg.GRID_MIN_COLS,
+            cfg.GRID_MAX_COLS,
+            1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN),
+        )
+        n_rows, sr = estimate_count_by_period(
+            ink.sum(axis=1) / 255.0,
+            cfg.GRID_MIN_ROWS,
+            cfg.GRID_MAX_ROWS,
+            1.0 / (1.0 - 2 * cfg.SCORING_INNER_MARGIN),
+        )
         cand.n_cols_est, cand.n_rows_est = n_cols, n_rows
         cand.regularity = min(sc, sr)
-        in_range = (cfg.GRID_MIN_COLS <= cand.n_cols_est <= cfg.GRID_MAX_COLS and
-                    cfg.GRID_MIN_ROWS <= cand.n_rows_est <= cfg.GRID_MAX_ROWS)
+        in_range = (
+            cfg.GRID_MIN_COLS <= cand.n_cols_est <= cfg.GRID_MAX_COLS
+            and cfg.GRID_MIN_ROWS <= cand.n_rows_est <= cfg.GRID_MAX_ROWS
+        )
         if not in_range:
             cand.reason = f"rows/cols out of range ({cand.n_rows_est}x{cand.n_cols_est})"
         elif cand.regularity < cfg.MIN_PERIODICITY_STRENGTH:
@@ -132,10 +139,29 @@ class GridDetector:
         near = [c for c in valid if c.score >= best - 0.02]
         return min(near, key=lambda c: c.area)
 
-    def detect(self, detection_gray: np.ndarray) -> Optional[Candidate]:
-        binary = self.preprocess_for_contours(detection_gray)
+    def detect_from_gray(self, gray: np.ndarray, binary: np.ndarray) -> Optional[Candidate]:
         contours = self.find_contours(binary)
-        cands = self.get_quadrilateral_candidates(contours, float(detection_gray.size))
-        self.candidates = [self.score_candidate(c, detection_gray) for c in cands]
+        cands = self.get_quadrilateral_candidates(contours, float(gray.size))
+        self.candidates = [self.score_candidate(c, gray) for c in cands]
         self._binary = binary
         return self.select_grid_candidate(self.candidates)
+
+    def detect(self, packet: FramePacket) -> GridResult:
+        binary = packet.binary
+        scoring_gray = packet.denoised if packet.denoised is not None else packet.gray
+
+        best = self.detect_from_gray(scoring_gray, binary)
+        if best is None:
+            reasons = [c.reason for c in self.candidates if c.reason]
+            reason = reasons[0] if reasons else "no valid grid candidate"
+            return GridResult(found=False, rejection_reason=reason)
+
+        scale = packet.scale_factor if packet.scale_factor > 0 else 1.0
+        corners_original = (best.corners_detection / scale).astype(np.float32)
+
+        return GridResult(
+            found=True,
+            rows=best.n_rows_est,
+            cols=best.n_cols_est,
+            corners_original=corners_original,
+        )

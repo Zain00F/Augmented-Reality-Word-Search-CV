@@ -21,6 +21,10 @@ from t1.video_capture import Video
 TARGET_IMAGE_PATH: str | None = "imgs/2.jpg"
 OUTPUT_DIR = Path("imgs/tests/t1.2")
 
+# TARGET_IMAGE_PATH: str | None = "data/t2_samples/example_1.png"
+# OUTPUT_DIR = Path("data/t1_evidence")
+
+
 
 def save_annotated_image(
     img: np.ndarray,
