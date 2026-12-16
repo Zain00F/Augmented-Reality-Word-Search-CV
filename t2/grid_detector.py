@@ -5,6 +5,7 @@ from typing import List, Optional, Tuple
 from common import config as cfg
 from common.models import Candidate, FramePacket, GridResult 
 from t2.corner_refiner import refine_corners, scales_from_packet
+from t2.perspective import build_grid_result
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
@@ -168,9 +169,15 @@ class GridDetector:
         corners_original = refine_corners(gray_full, best.corners_detection, sx, sy)
 
 
-        return GridResult(
-            found=True,
-            rows=best.n_rows_est,
-            cols=best.n_cols_est,
-            corners_original=corners_original,
-        )
+        # return GridResult(
+        #     found=True,
+        #     rows=best.n_rows_est,
+        #     cols=best.n_cols_est,
+        #     corners_original=corners_original,
+        # )
+        return build_grid_result(
+         packet.full_bgr,
+         corners_original,
+         best.n_rows_est,
+         best.n_cols_est,
+     )
