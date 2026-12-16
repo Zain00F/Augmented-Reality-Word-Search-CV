@@ -4,6 +4,7 @@ from typing import List, Optional, Tuple
 
 from common import config as cfg
 from common.models import Candidate, FramePacket, GridResult 
+from t2.corner_refiner import refine_corners, scales_from_packet
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
@@ -78,6 +79,7 @@ class GridDetector:
     def __init__(self):
         self.candidates: List[Candidate] = []
         self._binary: Optional[np.ndarray] = None
+        self.best: Optional[Candidate] = None
 
     def find_contours(self, binary: np.ndarray):
         cs, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
@@ -147,6 +149,7 @@ class GridDetector:
         return self.select_grid_candidate(self.candidates)
 
     def detect(self, packet: FramePacket) -> GridResult:
+        self.best = None
         binary = packet.binary
         scoring_gray = packet.denoised if packet.denoised is not None else packet.gray
 
@@ -156,8 +159,14 @@ class GridDetector:
             reason = reasons[0] if reasons else "no valid grid candidate"
             return GridResult(found=False, rejection_reason=reason)
 
-        scale = packet.scale_factor if packet.scale_factor > 0 else 1.0
-        corners_original = (best.corners_detection / scale).astype(np.float32)
+        # scale = packet.scale_factor if packet.scale_factor > 0 else 1.0
+        # corners_original = (best.corners_detection / scale).astype(np.float32)
+        
+        self.best = best
+        sx, sy = scales_from_packet(packet)
+        gray_full = cv2.cvtColor(packet.full_bgr, cv2.COLOR_BGR2GRAY)
+        corners_original = refine_corners(gray_full, best.corners_detection, sx, sy)
+
 
         return GridResult(
             found=True,

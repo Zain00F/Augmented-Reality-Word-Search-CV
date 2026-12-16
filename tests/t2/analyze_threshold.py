@@ -49,8 +49,14 @@ def main():
     pos_max_regs = []
     neg_max_regs = []
 
+    extra_examples = sorted(
+        p.name for p in samples_dir.iterdir()
+        if p.is_file() and p.stem.startswith("example_") and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+    )
+    all_filenames = sorted(set(gt.keys()) | set(extra_examples))
+
     print("=== Per-Sample Candidate Regularity Summary ===")
-    for filename, meta in sorted(gt.items()):
+    for filename in all_filenames:
         img_path = samples_dir / filename
         if not img_path.exists():
             continue
@@ -59,12 +65,21 @@ def main():
             print(f"[SKIP] {filename}")
             continue
 
-        label = meta.get("label", "positive" if "n_rows" in meta else "negative")
+        meta = gt.get(filename, {})
+        if filename.startswith("example_"):
+            label = "positive"
+        else:
+            label = meta.get("label", "positive" if "n_rows" in meta else "negative")
         detector = GridDetector()
         res = detector.detect(packet)
 
-        regs = [c.regularity for c in detector.candidates]
-        max_reg = max(regs) if regs else 0.0
+        in_range_cands = [
+            c for c in detector.candidates
+            if (cfg.GRID_MIN_ROWS <= c.n_rows_est <= cfg.GRID_MAX_ROWS)
+            and (cfg.GRID_MIN_COLS <= c.n_cols_est <= cfg.GRID_MAX_COLS)
+        ]
+
+        max_reg = max((c.regularity for c in in_range_cands), default=0.0)
         valid_cands = [c for c in detector.candidates if c.valid]
         sel_reg = max((c.regularity for c in valid_cands), default=0.0) if res.found else 0.0
 
@@ -76,7 +91,7 @@ def main():
         extra = (
             f"neg_type={meta.get('neg_type')}"
             if label == "negative"
-            else f"true={meta.get('n_rows')}x{meta.get('n_cols')}"
+            else f"true={meta.get('n_rows', '?')}x{meta.get('n_cols', '?')}"
         )
         print(
             f"{filename:28s} | {label:8s} | cands={len(detector.candidates):2d} | "

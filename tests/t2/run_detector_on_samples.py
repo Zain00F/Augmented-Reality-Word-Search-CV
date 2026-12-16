@@ -8,7 +8,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import glob
 import os
 import cv2
 import numpy as np
@@ -20,22 +19,22 @@ OUT = "data/t2_evidence/03_candidates"
 os.makedirs(OUT, exist_ok=True)
 prep = Preprocessor(PREPROCESS_CFG)
 
-for path in sorted(glob.glob("data/t2_samples/*.png")):
-    name = os.path.splitext(os.path.basename(path))[0]
-    frame = cv2.imread(path)
+EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+sample_paths = sorted(
+    p for p in Path("data/t2_samples").iterdir()
+    if p.is_file() and p.suffix.lower() in EXTS
+)
+
+for path in sample_paths:
+    name = path.stem
+    frame = cv2.imread(str(path))
     if frame is None:
         continue
 
     packet = prep.process(frame)
     d = GridDetector()
     res = d.detect(packet)
-
-    valid = [c for c in d.candidates if c.valid]
-    best_cand = None
-    if res.found and valid:
-        best_score = max(c.score for c in valid)
-        near = [c for c in valid if c.score >= best_score - 0.02]
-        best_cand = min(near, key=lambda c: c.area)
+    best_cand = d.best
 
     vis = packet.downscaled_bgr.copy()
     print(f"\n== {name}: {len(d.candidates)} candidates")
