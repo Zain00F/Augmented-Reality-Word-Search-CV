@@ -44,6 +44,14 @@ class Candidate:
     valid: bool = False
     reason: str = ""
 
+@dataclass
+class CellInfo:
+    row: int
+    col: int
+    bounds_warped: tuple     # (x0, y0, x1, y1)، x1, y1 : crop = warped[y0:y1, x0:x1]
+    center_warped: tuple     #Warped Grid
+    center_original: tuple   # Original Grid 
+
 
 @dataclass
 class GridResult:

@@ -1,3 +1,5 @@
+from unittest import result
+
 import cv2
 import numpy as np
 from typing import List, Optional, Tuple
@@ -6,6 +8,7 @@ from common import config as cfg
 from common.models import Candidate, FramePacket, GridResult 
 from t2.corner_refiner import refine_corners, scales_from_packet
 from t2.perspective import build_grid_result
+from t2.grid_structure import attach_structure
 
 
 def order_corners(pts: np.ndarray) -> np.ndarray:
@@ -175,9 +178,10 @@ class GridDetector:
         #     cols=best.n_cols_est,
         #     corners_original=corners_original,
         # )
-        return build_grid_result(
+        result = build_grid_result(
          packet.full_bgr,
          corners_original,
          best.n_rows_est,
          best.n_cols_est,
-     )
+        )
+        return attach_structure(result)
