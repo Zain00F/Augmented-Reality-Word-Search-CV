@@ -3,16 +3,26 @@ import statistics
 import time
 import cv2 as cv
 import numpy as np
-from common.config import PREPROCESS_CFG, UI_CFG, VIDEO_CFG, VIDEOSOURCE_DIR
+from common.config import PREPROCESS_CFG, UI_CFG, VIDEO_CFG, VIDEOSOURCE_DIR, WORDS_PATH
 from common.models import FramePacket, StageTimings
 from t1.preprocess import Preprocessor
 from t1.video_capture import Video, compose_view, window_closed
+from t2.grid_detector import GridDetector
+from t3_recognition import T3Recognizer, draw_t3_overlay, load_words
 
 
 
 def main() -> None:
     keys = UI_CFG.keys
     window_name = UI_CFG.window_name
+    try:
+        words = load_words(WORDS_PATH)
+    except FileNotFoundError:
+        print(f"Words file not found: {WORDS_PATH}\nCreate it with one word per line.")
+        return
+    recognizer = T3Recognizer(words)
+    recognizer.warm_up()                  # builds the letter templates now, not on the first frame
+    detector = GridDetector()
     cv.namedWindow(window_name, cv.WINDOW_NORMAL)
     preprocessor = Preprocessor(PREPROCESS_CFG)
 
@@ -77,14 +87,13 @@ def main() -> None:
                     t0 = time.perf_counter()
                     packet = preprocessor.process(raw_frame)
                     timings.t1_ms = (time.perf_counter() - t0) * 1000.0
-    # insert T2, T3, T4, T5 processing here when those modules are implemented
-                    # t0 = time.perf_counter()
-                    # grid = t2_detector.detect(packet)
-                    # timings.t2_ms = (time.perf_counter() - t0) * 1000.0
+                    t0 = time.perf_counter()
+                    grid = detector.detect(packet)
+                    timings.t2_ms = (time.perf_counter() - t0) * 1000.0
 
-                    # t0 = time.perf_counter()
-                    # recognition = t3_recognizer.recognize(packet, grid) if grid.found else None
-                    # timings.t3_ms = (time.perf_counter() - t0) * 1000.0
+                    t0 = time.perf_counter()
+                    recognition = recognizer.recognize(packet, grid)
+                    timings.t3_ms = (time.perf_counter() - t0) * 1000.0
 
                     # t0 = time.perf_counter()
                     # tracking = t4_tracker.update(packet, grid, recognition)
@@ -113,10 +122,14 @@ def main() -> None:
                     fps_med = statistics.median(fps_history) if fps_history else 0.0
 
                     last_raw = raw_frame
-                    last_base = packet.full_bgr
+                    if recognition is not None:
+                        last_base = draw_t3_overlay(packet.full_bgr, grid, recognition[1])
+                        last_state = "READ"
+                    else:
+                        last_base = packet.full_bgr
+                        last_state = "BLURRY" if recognizer.skipped_blurry else "SEARCH"
                     last_packet = packet
                     last_timings = timings
-                    last_state = "SEARCH"
 
                     active_toast = toast if time.perf_counter() < toast_until else ""
                     view = compose_view(
