@@ -105,3 +105,89 @@ SCORING_INNER_MARGIN = 0.03
 MIN_PERIODICITY_STRENGTH = 0.5    
 
 WARP_CELL_PX = 48
+
+
+
+# =============================================================================
+# T4 - Tracking & Robustness  (APPEND-ONLY: paste this block as-is at the very
+# bottom of common/config.py)
+# =============================================================================
+from dataclasses import dataclass
+from typing import Tuple
+
+
+@dataclass(frozen=True)
+class TrackingConfig:
+    """All T4 constants in one place.
+
+    The whole set (tracker + state machine + stabilizer) is declared at once so
+    that this shared file does not need to be edited again by T4.
+    """
+
+    # ---- Tracking image preprocessing (applied to packet.gray, width 640) ----
+    normalize_exposure: bool = True        # global mean/std normalization (sudden exposure changes)
+    normalize_target_std: float = 48.0
+    use_clahe: bool = True                 # local contrast normalization (uneven light / shadows)
+    clahe_clip: float = 2.0
+    clahe_grid: Tuple[int, int] = (8, 8)
+
+    # ---- Feature selection (goodFeaturesToTrack) ----
+    max_features: int = 300
+    min_init_points: int = 40              # minimum number of points required to start tracking
+    feature_quality: float = 0.01
+    min_feature_distance: int = 8          # px, on the downscaled image
+    feature_block_size: int = 7
+    mask_margin_px: int = 6                # shrink the grid mask to avoid the paper edge / background
+
+    # ---- Lucas-Kanade optical flow ----
+    lk_win_size: Tuple[int, int] = (21, 21)
+    lk_max_level: int = 3
+    lk_max_iter: int = 20
+    lk_eps: float = 0.03
+    fb_max_error: float = 1.5              # forward-backward consistency check (downscaled px)
+
+    # ---- RANSAC / homography ----
+    ransac_thresh_px: float = 3.0          # downscaled px
+    ransac_max_iters: int = 500
+    ransac_confidence: float = 0.995
+    min_homography_points: int = 12
+
+    # ---- Quality gates -> needs_redetection ----
+    min_inliers: int = 25
+    min_inlier_ratio: float = 0.30         # tolerates ~25% occlusion with a safety margin
+    max_reproj_error_px: float = 4.0       # full-resolution px (1280x720)
+    min_coverage: float = 0.25             # convex-hull area of inliers / quad area
+
+    # ---- Feature replenishment ----
+    replenish_below: int = 150
+    replenish_interval: int = 3            # minimum frames between two replenishments
+    occlusion_exclusion_radius_px: int = 24  # no new features near recently rejected points (downscaled px)
+    occlusion_memory_frames: int = 30      # how long a rejected point keeps its area excluded
+
+    # ---- Geometric sanity checks on the tracked quad (full-resolution frame) ----
+    min_area_ratio: float = 0.01           # quad area / frame area
+    max_area_ratio: float = 2.0
+    max_area_change: float = 1.6           # max frame-to-frame area ratio
+    max_edge_ratio: float = 3.5            # max ratio between opposite edges (tilt limit)
+    min_edge_px: float = 30.0
+    max_offscreen_ratio: float = 0.5       # how far corners may leave the frame (fraction of its size)
+
+    # ---- State machine / temporal stabilizer (used by later T4 files) ----
+    blur_threshold: float = PREPROCESS_CFG.blur_threshold
+    stable_motion_px: float = 2.0          # mean corner displacement between frames (full-res px)
+    stable_frames_required: int = 5
+    lock_timeout_frames: int = 60
+    read_timeout_frames: int = 150         # READ without settled letters -> LOST -> SEARCH
+    vote_window: int = 7
+    vote_min_frames: int = 3
+    swap_cell_diff_ratio: float = 0.40     # fraction of differing cells that signals a new sheet
+    swap_confirm_frames: int = 3
+
+    # ---- Re-anchoring (cancel accumulated LK drift with a fresh T2 detection) ----
+    reanchor_interval_frames: int = 90     # re-run T2 at least this often while tracking
+    reanchor_rotation_deg: float = 45.0    # ... or when the sheet rotated this much since the last anchor
+    reanchor_cooldown_frames: int = 15     # min frames between two T2 attempts (success or failure);
+                                           # bounds the T2 share to ~1/15 even if T2 keeps failing
+
+
+TRACKING_CFG = TrackingConfig()

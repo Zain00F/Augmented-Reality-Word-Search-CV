@@ -65,3 +65,55 @@ class GridResult:
     cells: Optional[list] = None
     neighbors: Optional[dict] = None
     rejection_reason: Optional[str] = None
+
+
+# =============================================================================
+# T4 - Tracking & Robustness  (APPEND-ONLY: paste this block as-is at the very
+# bottom of common/models.py)
+# Note: LetterGrid is NOT defined here (owned by T3). T4 uses duck typing
+# (.letters / .confidence) instead.
+# =============================================================================
+from enum import Enum
+from typing import Any
+
+import numpy as np
+
+
+class TrackerState(str, Enum):
+    """The five explicit pipeline states.
+
+    Always display a state through `.value`. __str__ is overridden as well so
+    that str()/f-strings give "SEARCH" instead of "TrackerState.SEARCH" on
+    Python 3.11+, where the formatting of mixed-in enums changed.
+    """
+    SEARCH = "SEARCH"
+    LOCK = "LOCK"
+    READ = "READ"
+    TRACK = "TRACK"
+    LOST = "LOST"
+
+    def __str__(self) -> str:
+        return self.value
+
+
+@dataclass(slots=True)
+class TrackingResult:
+    """T4 output for every frame; consumed by main.py and T5."""
+    state: TrackerState
+    # ---- Current paper pose (ORIGINAL_FRAME = full_bgr pixel coordinates) ----
+    corners_original: Optional[np.ndarray] = None         # (4, 2) float32, [TL, TR, BR, BL]
+    H_track: Optional[np.ndarray] = None                   # 3x3, frame_{t-1} -> frame_t
+    H_warped_to_original: Optional[np.ndarray] = None      # 3x3, updated = H_track @ H_w2o_prev
+    H_original_to_warped: Optional[np.ndarray] = None      # 3x3, its inverse
+    # ---- Tracking quality ----
+    tracked_points: int = 0                                # RANSAC inliers
+    reprojection_error: float = 0.0                        # px, full-resolution frame
+    paper_motion_px: float = 0.0                           # mean corner displacement between frames
+    needs_redetection: bool = False
+    # ---- Stability and reading ----
+    is_stable: bool = False
+    is_sharp: bool = False
+    letters: Optional[Any] = None                          # stabilized letter matrix (duck-typed)
+    grid_changed: bool = False                             # True only when the stabilized matrix changed
+    paper_swapped: bool = False
+    message: str = ""                                      # last transition / failure reason (debug HUD)
