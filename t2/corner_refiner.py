@@ -44,6 +44,7 @@ def refine_by_edge_lines(gray_full: np.ndarray, corners_full: np.ndarray,
                          search_px: float = 4.0, n_samples: int = 40) -> np.ndarray:
     g = gray_full.astype(np.float32)
     c = np.asarray(corners_full, np.float64).reshape(4, 2)
+    centroid = c.mean(axis=0)
     offs = np.arange(-search_px, search_px + 0.01, 0.5)
     lines = []
     for i in range(4):
@@ -52,19 +53,22 @@ def refine_by_edge_lines(gray_full: np.ndarray, corners_full: np.ndarray,
         pts = a[None] + t[:, None] * (b - a)[None]
         e = (b - a) / np.linalg.norm(b - a)
         nrm = np.array([-e[1], e[0]])
+        if np.dot(nrm, centroid - (a + b) / 2) < 0:     
+            nrm = -nrm
         xy = pts[:, None, :] + offs[None, :, None] * nrm[None, None, :]
         prof = cv2.remap(g, xy[..., 0].astype(np.float32), xy[..., 1].astype(np.float32), cv2.INTER_LINEAR)
         prof = cv2.GaussianBlur(prof, (0, 0), sigmaX=1.0, sigmaY=0.01)
-        gr = np.abs(np.gradient(prof, axis=1))
-        k = np.argmax(gr, axis=1)
-        k = np.clip(k, 1, len(offs) - 2)
+        gr = np.gradient(prof, axis=1)                  
+        k = np.clip(np.argmax(gr, axis=1), 1, len(offs) - 2)
         r = np.arange(len(k))
         y0, y1, y2 = gr[r, k - 1], gr[r, k], gr[r, k + 1]
         den = (y0 - 2 * y1 + y2)
         sub = np.where(np.abs(den) > 1e-9, 0.5 * (y0 - y2) / np.where(np.abs(den) > 1e-9, den, 1.0), 0.0)
         d_est = offs[k] + np.clip(sub, -1, 1) * 0.5
-        edge_pts = pts + d_est[:, None] * nrm[None]
-        lines.append(_fit_line(edge_pts))
+        keep = gr[r, k] > 0
+        if keep.sum() < 5:
+            return np.asarray(corners_full, np.float32).reshape(4, 2)
+        lines.append(_fit_line((pts + d_est[:, None] * nrm[None])[keep]))
     out = np.array([_intersect(*lines[(i - 1) % 4], *lines[i]) for i in range(4)])
     return out.astype(np.float32)
 
@@ -73,3 +77,21 @@ def refine_corners(gray_full: np.ndarray, corners_det: np.ndarray, scale_x: floa
     c_full = to_full_resolution(corners_det, scale_x, scale_y)
     search = 2.5 * max(scale_x, scale_y)
     return refine_by_edge_lines(gray_full, c_full, search_px=search)
+
+
+
+def edge_side_consistency(gray: np.ndarray, corners: np.ndarray, search_px: float = 3.0, n_samples: int = 40) -> float:
+    g = gray.astype(np.float32); c = np.asarray(corners, np.float64).reshape(4, 2); centroid = c.mean(axis=0)
+    offs = np.arange(-search_px, search_px + 0.01, 0.5); worst = 1.0
+    for i in range(4):
+        a, b = c[i], c[(i + 1) % 4]; t = np.linspace(0.1, 0.9, n_samples)
+        pts = a[None] + t[:, None] * (b - a)[None]; e = (b - a) / np.linalg.norm(b - a); nrm = np.array([-e[1], e[0]])
+        if np.dot(nrm, centroid - (a + b) / 2) < 0:
+            nrm = -nrm
+        xy = pts[:, None, :] + offs[None, :, None] * nrm[None, None, :]
+        prof = cv2.remap(g, xy[..., 0].astype(np.float32), xy[..., 1].astype(np.float32), cv2.INTER_LINEAR)
+        prof = cv2.GaussianBlur(prof, (0, 0), sigmaX=1.0, sigmaY=0.01); gr = np.gradient(prof, axis=1)
+        d = offs[np.clip(np.argmax(gr, axis=1), 1, len(offs) - 2)]
+        A = np.stack([np.ones_like(t), t], axis=1); coef, *_ = np.linalg.lstsq(A, d, rcond=None)
+        worst = min(worst, float(np.mean(np.abs(d - A @ coef) < 1.0)))
+    return worst
