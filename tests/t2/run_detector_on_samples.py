@@ -34,7 +34,8 @@ for path in sample_paths:
     packet = prep.process(frame)
     d = GridDetector()
     res = d.detect(packet)
-    best_cand = d.best
+    # best_cand = d.best
+    best_cand = d.select_grid_candidate(d.candidates) if res.found else None
 
     vis = packet.downscaled_bgr.copy()
     print(f"\n== {name}: {len(d.candidates)} candidates")

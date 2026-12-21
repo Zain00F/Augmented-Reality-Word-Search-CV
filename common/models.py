@@ -1,10 +1,17 @@
+
 # This file contains the shared data structures (classes and dataclasses)
 # used to exchange information between different project modules.
-# Its purpose is to define a consistent structure for data and results,
-# ensuring that all team members use the same format.
-from dataclasses import dataclass
+# Its purpose is to define a consistent structure for all stages.
+
+from dataclasses import dataclass, field
 from typing import Optional
+
 import numpy as np
+
+
+# ---------------------------------------------------------------------------
+# Pipeline timing
+# ---------------------------------------------------------------------------
 
 @dataclass(slots=True)
 class StageTimings:
@@ -16,26 +23,39 @@ class StageTimings:
 
     @property
     def total_ms(self) -> float:
-        return self.t1_ms + self.t2_ms + self.t3_ms + self.t4_ms + self.t5_ms
+        return (
+            self.t1_ms
+            + self.t2_ms
+            + self.t3_ms
+            + self.t4_ms
+            + self.t5_ms
+        )
 
 
-# --- T1 -> T2 ---
+# ---------------------------------------------------------------------------
+# T1 -> T2
+# ---------------------------------------------------------------------------
+
 @dataclass(slots=True)
 class FramePacket:
     frame_id: int
     timestamp: float
-    scale_factor: float             # downscaled_width / full_width
-    full_bgr: np.ndarray            # Full-res frame
-    downscaled_bgr: np.ndarray      # Smaller frame for fast T2 grid detection
-    gray: np.ndarray                # Downscaled grayscale (T2 contour/quad detection)
-    denoised: np.ndarray            # Downscaled denoised grayscale
-    binary: np.ndarray              # Downscaled adaptive-thresholded mask
-    blur_score: float               # Laplacian variance (low = motion blur)
+    scale_factor: float
+    full_bgr: np.ndarray
+    downscaled_bgr: np.ndarray
+    gray: np.ndarray
+    denoised: np.ndarray
+    binary: np.ndarray
+    blur_score: float
 
-# T2
+
+# ---------------------------------------------------------------------------
+# T2 — Grid Detection
+# ---------------------------------------------------------------------------
+
 @dataclass
 class Candidate:
-    corners_detection: np.ndarray           # 4x2، بإحداثيات detection_frame مرتبة TL,TR,BR,BL
+    corners_detection: np.ndarray  # 4x2, TL, TR, BR, BL
     area: float
     n_cols_est: int = 0
     n_rows_est: int = 0
@@ -44,13 +64,14 @@ class Candidate:
     valid: bool = False
     reason: str = ""
 
+
 @dataclass
 class CellInfo:
     row: int
     col: int
-    bounds_warped: tuple     # (x0, y0, x1, y1)، x1, y1 : crop = warped[y0:y1, x0:x1]
-    center_warped: tuple     #Warped Grid
-    center_original: tuple   # Original Grid 
+    bounds_warped: tuple  # (x0, y0, x1, y1)
+    center_warped: tuple  # Center in warped grid
+    center_original: tuple  # Center in original image
 
 
 @dataclass
@@ -117,3 +138,41 @@ class TrackingResult:
     grid_changed: bool = False                             # True only when the stabilized matrix changed
     paper_swapped: bool = False
     message: str = ""                                      # last transition / failure reason (debug HUD)
+# ---------------------------------------------------------------------------
+# T3 -> T4 / T5
+# ---------------------------------------------------------------------------
+
+@dataclass
+class LetterCandidate:
+    letter: str
+    confidence: float
+
+
+@dataclass
+class LetterGrid:
+    letters: list[list[str]]  # "?" = unreadable cell
+    confidence: list[list[float]]  # Per-cell confidence, 0..1
+    candidates: list[list[list[LetterCandidate]]]  # Top-3 per cell
+
+    # Number of CCW quarter-turns (np.rot90) that make the grid upright.
+    # letters / confidence / candidates remain in T2's original
+    # (row, col) indexing.
+    orientation: int = 0
+
+
+@dataclass
+class WordResult:
+    word: str
+    found: bool
+
+    # T2 (row, col) indexing
+    start_cell: Optional[tuple[int, int]] = None
+
+    # (row_step, col_step), same indexing
+    direction: Optional[tuple[int, int]] = None
+
+    # [(row, col), ...] from first letter to last
+    path: list = field(default_factory=list)
+
+    # True if found only through tolerant search
+    uncertain: bool = False

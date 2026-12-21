@@ -179,7 +179,8 @@ def generate_dataset(out_dir: Path = ROOT / "data" / "t2_samples", num_positives
             ground_truth = json.load(f)
     else:
         ground_truth = {}
-
+    cell_size = 48
+    margin = 120
     for idx in range(num_positives):
         n_rows, n_cols = grid_shapes[idx % len(grid_shapes)]
         angle_deg = round(random.uniform(-25.0, 25.0), 2)
@@ -195,6 +196,19 @@ def generate_dataset(out_dir: Path = ROOT / "data" / "t2_samples", num_positives
         img_filename = f"synth_{idx:02d}_{n_rows}x{n_cols}.png"
         cv2.imwrite(str(out_dir / img_filename), final_img)
 
+        Hm = cv2.getPerspectiveTransform(
+            np.asarray(raw_corners, dtype=np.float32),
+            np.asarray(true_corners, dtype=np.float32),
+        )
+        pre = np.array(
+            [
+                [[margin + (cc + 0.5) * cell_size, margin + (rr + 0.5) * cell_size] for cc in range(n_cols)]
+                for rr in range(n_rows)
+            ],
+            dtype=np.float32,
+        )
+        ctr = cv2.perspectiveTransform(pre.reshape(-1, 1, 2), Hm).reshape(n_rows, n_cols, 2)
+
         ground_truth[img_filename] = {
             "label": "positive",
             "n_rows": n_rows,
@@ -206,6 +220,9 @@ def generate_dataset(out_dir: Path = ROOT / "data" / "t2_samples", num_positives
             "blur_ksize": blur_ksize,
             "noise_std": noise_std,
             "corners_xy": [[round(float(x), 2), round(float(y), 2)] for x, y in true_corners],
+            "cell_centers_xy": [
+                [[round(float(x), 2), round(float(y), 2)] for x, y in row] for row in ctr
+            ],
         }
 
     neg_types = ["text_page", "blank_surface", "ruled_lines", "random_lines"]
