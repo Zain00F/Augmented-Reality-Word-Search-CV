@@ -4,8 +4,8 @@ from typing import List, Optional, Tuple
 
 from common import config as cfg
 from common.models import Candidate, FramePacket, GridResult
-from t2.corner_refiner import refine_corners, scales_from_packet, edge_side_consistency
-from t2.perspective import build_grid_result
+from t2.corner_refiner import refine_corners, scales_from_packet, edge_side_consistency, refine_by_edge_lines
+from t2.perspective import build_grid_result, flatten_illumination
 from t2.grid_structure import attach_structure
 
 
@@ -90,6 +90,37 @@ class GridDetector:
         cs, _ = cv2.findContours(binary, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
         return cs
 
+    def find_letter_block(self, parent, gray, S: int = 40):
+        rows, cols = parent.n_rows_est, parent.n_cols_est
+        W, H = cols * S, rows * S
+        M = cv2.getPerspectiveTransform(parent.corners_detection.astype(np.float32),
+                                        np.float32([[0, 0], [W, 0], [W, H], [0, H]]))
+        warp = cv2.warpPerspective(gray, M, (W, H))
+        _, ink = cv2.threshold(warp, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
+        m = int(S * 0.22) 
+        occ = np.array([[(ink[r*S+m:(r+1)*S-m, c*S+m:(c+1)*S-m] > 0).mean() > 0.03
+                         for c in range(cols)] for r in range(rows)], np.uint8)
+
+        n, _, stats, _ = cv2.connectedComponentsWithStats(occ, connectivity=8)
+        if n < 2:
+            return None
+        i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        x, y, bw, bh = (int(v) for v in stats[i, :4])
+
+        if (bw, bh) == (cols, rows) or min(bw, bh) < 2:
+            return None
+        if occ[y:y+bh, x:x+bw].mean() < 0.9:   
+            return None
+
+        pts = np.float32([[x, y], [x+bw, y], [x+bw, y+bh], [x, y+bh]]) * S
+        rough = cv2.perspectiveTransform(pts[None], np.linalg.inv(M))[0]
+        corners = refine_by_edge_lines(gray, rough, search_px=6.0)
+
+        child = Candidate(corners, float(cv2.contourArea(corners)))
+        self.score_candidate(child, gray)       
+        return child if child.valid else None
+
     def get_quadrilateral_candidates(self, contours, img_area, use_hull=False):
         out = []
         for c in contours:
@@ -166,15 +197,18 @@ class GridDetector:
         return not any(c.reason.startswith(self.REASON_PERIODIC_OUT_OF_RANGE) for c in scored)
 
     def detect_from_gray(self, gray, binary):
+        gray = flatten_illumination(gray)
         contours = self.find_contours(binary)
         img_area = float(gray.size)
         scored = [self.score_candidate(c, gray) for c in self.get_quadrilateral_candidates(contours, img_area)]
         if self._needs_hull_fallback(scored):
             scored = [self.score_candidate(c, gray) for c in self.get_quadrilateral_candidates(contours, img_area, use_hull=True)]
-            for c in scored:        # شرطنا الشكل الصارم، فنطلب دليلاً أن كل ضلع حافة فعلية
+            for c in scored:        
                 if c.valid and edge_side_consistency(gray, c.corners_detection) < cfg.HULL_MIN_SIDE_EDGE_CONSISTENCY:
                     c.valid = False; c.score = 0.0
                     c.reason = "a side of the outline has no consistent edge (partly occluded or not a frame)"
+        inner = [self.find_letter_block(c, gray) for c in scored if c.n_rows_est > 0]
+        scored += [c for c in inner if c is not None]
         self.candidates = scored
         self._binary = binary
         return self.select_grid_candidate(self.candidates)

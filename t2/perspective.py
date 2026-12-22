@@ -6,6 +6,14 @@ from common import config as cfg
 from common.models import GridResult
 
 
+
+def flatten_illumination(gray: np.ndarray) -> np.ndarray:
+    k = max(gray.shape) // 40 | 1          
+    bg = cv2.morphologyEx(gray, cv2.MORPH_CLOSE,
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    bg = cv2.GaussianBlur(bg, (0, 0), k / 4)
+    return cv2.divide(gray, bg, scale=255)
+
 def destination_rect(rows: int, cols: int, cell_px: int):
     W, H = cols * cell_px, rows * cell_px
     dst = np.float32([[-0.5, -0.5], [W - 0.5, -0.5], [W - 0.5, H - 0.5], [-0.5, H - 0.5]])
@@ -53,6 +61,7 @@ def validate_homographies(H_o2w, H_w2o, corners_original, rows, cols, cell_px, n
 
 def _ink_profiles(warped_bgr: np.ndarray):
     g = cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2GRAY) if warped_bgr.ndim == 3 else warped_bgr
+    g = flatten_illumination(g)
     g = cv2.GaussianBlur(g, (3, 3), 0)
     _, ink = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     return ink.sum(axis=0) / 255.0, ink.sum(axis=1) / 255.0
@@ -85,6 +94,7 @@ def verify_warped_grid(warped_bgr: np.ndarray, rows: int, cols: int, cell_px: in
 
 def cells_with_ink_fraction(warped_bgr: np.ndarray, rows: int, cols: int, cell_px: int) -> float:
     g = cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2GRAY) if warped_bgr.ndim == 3 else warped_bgr
+    g = flatten_illumination(g)
     _, ink = cv2.threshold(cv2.GaussianBlur(g, (3, 3), 0), 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     S = cell_px; lo, hi = int(round(0.2 * S)), int(round(0.8 * S))
     has = [ink[r * S + lo:r * S + hi, c * S + lo:c * S + hi].mean() >= cfg.CELL_INK_MIN_FRACTION

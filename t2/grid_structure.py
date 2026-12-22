@@ -4,7 +4,7 @@ from typing import Dict, List, Optional, Tuple
 
 from common import config as cfg
 from common.models import CellInfo, GridResult
-from t2.perspective import transform_points
+from t2.perspective import transform_points, flatten_illumination
 
 DIRECTIONS = {"NW": (-1, -1), "N": (-1, 0), "NE": (-1, 1), "W": (0, -1),
               "E": (0, 1), "SW": (1, -1), "S": (1, 0), "SE": (1, 1)}
@@ -20,6 +20,7 @@ class GridStructure:
     @staticmethod
     def binarize(warped: np.ndarray) -> np.ndarray:
         g = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY) if warped.ndim == 3 else warped
+        g = flatten_illumination(g)
         g = cv2.GaussianBlur(g, (3, 3), 0)
         _, ink = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
         return ink
