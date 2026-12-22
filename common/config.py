@@ -336,3 +336,38 @@ WORDS_PATH = BASE_DIR / "data" / "words.txt"
 
 # main.py reads the grid once, keeps the result, and reads again every N frames.
 T3_REREAD_EVERY_FRAMES = 15
+
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# T5 — AR Overlay & Status Bar
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AROverlayConfig:
+    alpha: float = 0.42
+    line_thickness_ratio: float = 0.72
+    pose_ema_alpha: float = 0.35
+    pose_snap_px: float = 25.0
+    occlusion_fallback: bool = True
+    status_bar_alpha: float = 0.78
+    palette_bgr: tuple[tuple[int, int, int], ...] = (
+        (60, 76, 231),    # Red
+        (219, 152, 52),   # Blue
+        (113, 204, 46),   # Green
+        (18, 156, 243),   # Orange
+        (182, 89, 155),   # Purple
+        (156, 188, 26),   # Teal
+        (128, 70, 235),   # Pink
+        (60, 140, 175),   # Olive/Gold
+        (220, 190, 50),   # Cyan
+        (90, 110, 210),   # Coral
+    )
+    not_found_bg_bgr: tuple[int, int, int] = (75, 70, 85)
+    not_found_border_bgr: tuple[int, int, int] = (80, 90, 220)
+
+
+AR_CFG = AROverlayConfig()

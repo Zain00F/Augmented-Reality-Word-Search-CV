@@ -176,3 +176,15 @@ class WordResult:
 
     # True if found only through tolerant search
     uncertain: bool = False
+
+
+# ---------------------------------------------------------------------------
+# T5 — AR Overlay Diagnostics
+# ---------------------------------------------------------------------------
+
+@dataclass(slots=True)
+class RenderStats:
+    reprojection_error_px: float = 0.0
+    overlay_cache_hit: bool = False
+    roi_area_ratio: float = 0.0
+    occluded_ratio: float = 0.0
