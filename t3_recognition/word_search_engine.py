@@ -14,7 +14,7 @@ Tolerant search runs only after exact search has failed for that word. A
 substitution is allowed only in a cell whose confidence is below
 ``LOW_CONFIDENCE_THRESHOLD``, and only to a letter that is already in that
 cell's top candidates. "?" (empty or occluded) is a wildcard and costs one
-substitution. The budget is ``min(MAX_TOLERANT_SUBSTITUTIONS, len(word) // 3)``,
+substitution. The budget depends on the word length (``substitution_budget``),
 so a short word cannot be rewritten into something else. Hits are ranked by
 fewer substitutions, then by the sum of the candidate confidences that were
 used. Anything that would require editing a confident cell is rejected: that
@@ -30,7 +30,9 @@ from common.config import (
     LOW_CONFIDENCE_THRESHOLD,
     MAX_TOLERANT_SUBSTITUTIONS,
     NEAR_TIE_MARGIN,
-    TOLERANT_LENGTH_DIVISOR,
+    NEAR_TIE_MARGIN_LONG,
+    TOLERANT_LONG_LENGTH,
+    TOLERANT_MIN_LENGTH,
 )
 from common.models import LetterCandidate, WordResult
 
@@ -50,8 +52,24 @@ DIRECTIONS: tuple[tuple[int, int], ...] = (
 
 
 def substitution_budget(word: str) -> int:
-    """How many low-confidence edits tolerant search may spend on ``word``."""
-    return min(MAX_TOLERANT_SUBSTITUTIONS, len(word) // TOLERANT_LENGTH_DIVISOR)
+    """How many letters the tolerant search may change in this word.
+
+    Short words have too many chance matches: with one letter free, about 5% of
+    random 3-letter words that are NOT in a grid would be found. So words of
+    fewer than TOLERANT_MIN_LENGTH letters are matched exactly only, words of
+    TOLERANT_MIN_LENGTH letters may change one, and from TOLERANT_LONG_LENGTH
+    on up to MAX_TOLERANT_SUBSTITUTIONS.
+    """
+    if len(word) < TOLERANT_MIN_LENGTH:
+        return 0
+    if len(word) < TOLERANT_LONG_LENGTH:
+        return 1
+    return MAX_TOLERANT_SUBSTITUTIONS
+
+
+def near_tie_margin_for(word: str) -> float:
+    """Longer words can afford a wider near-tie margin: more letters must match exactly."""
+    return NEAR_TIE_MARGIN_LONG if len(word) >= TOLERANT_LONG_LENGTH else NEAR_TIE_MARGIN
 
 
 def _is_az(word: str) -> bool:
@@ -311,7 +329,7 @@ def find_words(
     rows = len(grid)
     cols = len(grid[0])
     low = LOW_CONFIDENCE_THRESHOLD if low_confidence is None else float(low_confidence)
-    margin = NEAR_TIE_MARGIN if near_tie_margin is None else float(near_tie_margin)
+    forced_margin = None if near_tie_margin is None else float(near_tie_margin)
 
     if confidence is None:
         confidence_grid = [[1.0 for _ in range(cols)] for _ in range(rows)]
@@ -341,7 +359,10 @@ def find_words(
             results.append(_blank(word))
             continue
 
-        hits = _tolerant_hits(grid, word, candidate_grid, confidence_grid, low, margin)
+        hits = _tolerant_hits(
+            grid, word, candidate_grid, confidence_grid, low,
+            near_tie_margin_for(word) if forced_margin is None else forced_margin,
+        )
         if not hits:
             results.append(_blank(word))
             continue
@@ -349,6 +370,7 @@ def find_words(
         for path, _used, _support in chosen_hits:
             results.append(_result_from_path(word, path, uncertain=True))
     return results
+
 
 
 

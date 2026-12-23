@@ -171,8 +171,9 @@ LOW_CONFIDENCE_THRESHOLD = 0.55
 # Hard cap. The search also caps substitutions at
 # len(word) // TOLERANT_LENGTH_DIVISOR.
 MAX_TOLERANT_SUBSTITUTIONS = 2
-TOLERANT_LENGTH_DIVISOR = 3
-
+TOLERANT_MIN_LENGTH = 4
+TOLERANT_LONG_LENGTH = 5
+NEAR_TIE_MARGIN_LONG = 0.18
 # Penalty when one shape is closed (has a hole) and the other is open.
 HOLE_MISMATCH_PENALTY = 0.08
 

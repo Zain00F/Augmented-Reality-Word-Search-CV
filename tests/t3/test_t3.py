@@ -346,6 +346,44 @@ class EngineTests(unittest.TestCase):
         res = find_words(letters, ["GNSOU"], candidates=five, confidence=[[0.70, 0.95, 0.95, 0.95, 0.95]])[0]
         self.assertTrue(res.found and res.uncertain)
 
+    # ---- tolerance by word length (numbers copied from real warped grids) ------------
+
+    def test_words_under_four_letters_are_matched_exactly_only(self):
+        """About 5% of random absent 3-letter words slipped in with one free letter."""
+        letters = [list("ABX")]
+        cands = [[self._cell("A", .95), self._cell("B", .95), self._cell("X", .30, [("C", .29)])]]
+        res = find_words(letters, ["ABC"], candidates=cands, confidence=[[.95, .95, .30]])[0]
+        self.assertFalse(res.found)
+        self.assertTrue(find_words(letters, ["ABX"], candidates=cands, confidence=[[.95, .95, .30]])[0].found)
+
+    def test_long_words_use_a_wider_near_tie_margin(self):
+        """Mono font: M read as N at 0.78 while M scored 0.64 (gap 0.14), as in MHSNY."""
+        letters = [list("NHSNY")]
+        conf = [[.78, .80, .80, .80, .80]]
+        cands = [[self._cell("N", .78, [("H", .78), ("M", .64)])] + [self._cell(ch, .80) for ch in "HSNY"]]
+        res = find_words(letters, ["MHSNY"], candidates=cands, confidence=conf)[0]
+        self.assertTrue(res.found and res.uncertain)
+        # The same gap is not enough for a 4-letter word (margin 0.12).
+        res4 = find_words([list("NHSN")], ["MHSN"], candidates=[cands[0][:4]], confidence=[conf[0][:4]])[0]
+        self.assertFalse(res4.found)
+
+    def test_a_five_letter_word_may_repair_two_cells(self):
+        """Arial: both Q of QOENQ read as O (0.74 / 0.79) with Q at 0.73."""
+        letters = [list("OOENO")]
+        conf = [[.74, .84, .85, .81, .79]]
+        cands = [[self._cell("O", .74, [("Q", .73)]), self._cell("O", .84), self._cell("E", .85),
+                  self._cell("N", .81), self._cell("O", .79, [("Q", .73)])]]
+        res = find_words(letters, ["QOENQ"], candidates=cands, confidence=conf)[0]
+        self.assertTrue(res.found and res.uncertain)
+        self.assertEqual(res.path, [(0, i) for i in range(5)])
+
+    def test_a_four_letter_word_may_repair_only_one_cell(self):
+        letters = [list("OOEN")]
+        cands = [[self._cell("O", .74, [("Q", .73)]), self._cell("O", .80, [("Q", .76)]),
+                  self._cell("E", .9), self._cell("N", .9)]]
+        res = find_words(letters, ["QQEN"], candidates=cands, confidence=[[.74, .80, .9, .9]])[0]
+        self.assertFalse(res.found)
+
     def test_tolerant_substitution_budget(self):
         # 3 unsure cells for a 6-letter word: budget is min(2, 6 // 3) = 2.
         letters = [list("CXMXRX")]
@@ -619,6 +657,7 @@ class ForbiddenToolsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
