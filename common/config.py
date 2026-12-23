@@ -1,4 +1,3 @@
-
 # This file contains the shared configuration settings of the project,
 # such as video dimensions, preprocessing parameters, detection thresholds,
 # and tracking settings. Its purpose is to keep all adjustable values
@@ -216,6 +215,7 @@ class TrackingConfig:
     # ---- State machine / temporal stabilizer (used by later T4 files) ----
     blur_threshold: float = PREPROCESS_CFG.blur_threshold
     stable_motion_px: float = 2.0          # mean corner displacement between frames (full-res px)
+    detect_during_lock: bool = True
     stable_frames_required: int = 5
     lock_timeout_frames: int = 60
     read_timeout_frames: int = 150         # READ without settled letters -> LOST -> SEARCH

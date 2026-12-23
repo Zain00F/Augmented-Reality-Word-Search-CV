@@ -60,7 +60,7 @@ class Preprocessor:
             denoised, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY_INV, block, c
         )
 
-    def process(self, frame_bgr: np.ndarray) -> FramePacket:
+    def process(self, frame_bgr: np.ndarray, *, need_detection: bool = True) -> FramePacket:
         self._frame_id += 1
         h, w = frame_bgr.shape[:2]
 
@@ -76,8 +76,8 @@ class Preprocessor:
             downscaled = frame_bgr
 
         gray = cv.cvtColor(downscaled, cv.COLOR_BGR2GRAY)
-        denoised = self.denoise(gray)
-        binary = self.threshold(denoised)
+        denoised = self.denoise(gray) if need_detection else None
+        binary = self.threshold(denoised) if need_detection else None
         blur_score = float(cv.Laplacian(gray, cv.CV_64F).var())
 
         return FramePacket(

@@ -39,6 +39,7 @@ class Observation:
     rotation_deg: float = 0.0            # in-plane rotation since the last anchor (sign ignored)
     letters_ready: bool = False          # stabilizer: letter matrix settled
     paper_swapped: bool = False          # stabilizer: a different sheet was detected
+    needs_read: bool = False             # previous stable publication invalidated
 
 
 class TrackingStateMachine:
@@ -88,7 +89,9 @@ class TrackingStateMachine:
 
     def needs_detection(self) -> bool:
         """T2 is needed in SEARCH, LOCK, the one-frame LOST bridge, and when a re-anchor is due."""
-        return self._state in (S.SEARCH, S.LOCK, S.LOST) or self._reanchor_due()
+        return (self._state in (S.SEARCH, S.LOST)
+                or (self._state is S.LOCK and self.cfg.detect_during_lock)
+                or self._reanchor_due())
 
     def needs_reading(self, is_sharp: bool = True, motion_px: float = 0.0) -> bool:
         """T3 reading only in READ, on a sharp frame while the paper is steady."""
@@ -131,6 +134,8 @@ class TrackingStateMachine:
                 self._enter(S.READ, "paper_stable")
             elif self._state_frames >= c.lock_timeout_frames:
                 self._enter(S.LOST, "lock_timeout")
+        elif st is S.TRACK and obs.needs_read:
+            self._enter(S.READ, "grid_invalidated")
         elif st is S.READ:
             if obs.letters_ready:
                 self._enter(S.TRACK, "letters_ready")

@@ -142,7 +142,7 @@ class Tracker:
                 and self._last_motion < self.cfg.stable_motion_px)
 
     # --------------------------------------------------------- grids for T3/T5
-    def tracked_grid(self, packet: Any = None) -> Optional[Any]:
+    def tracked_grid(self, packet: Any = None, *, map_cells: bool = True) -> Optional[Any]:
         """The anchor GridResult moved to the current pose (corners, matrices, cell centers).
 
         With a packet, `warped_grid` is re-rendered from that frame (use it as T3 input);
@@ -157,8 +157,8 @@ class Tracker:
             size = ((warped.shape[1], warped.shape[0]) if warped is not None
                     else (f.cols * WARP_CELL_PX, f.rows * WARP_CELL_PX))
             warped = cv2.warpPerspective(packet.full_bgr, self._cur_H_o2w, size)
-        cells = None
-        if getattr(t, "cells", None):
+        cells = getattr(t, "cells", None)
+        if map_cells and cells:
             flat = [c for row in t.cells for c in row]
             pts = np.array([c.center_warped for c in flat], np.float64).reshape(-1, 1, 2)
             it = iter(cv2.perspectiveTransform(pts, H).reshape(-1, 2))
@@ -167,9 +167,9 @@ class Tracker:
                                    corners_original=self._cur_corners.copy(),
                                    H_warped_to_original=H.copy(), H_original_to_warped=self._cur_H_o2w.copy())
 
-    def reading_grid(self, packet: Any) -> Optional[Any]:
+    def reading_grid(self, packet: Any, *, map_cells: bool = True) -> Optional[Any]:
         """GridResult with a fresh warped image of THIS frame, built from the last tracked pose."""
-        return self.tracked_grid(packet)
+        return self.tracked_grid(packet, map_cells=map_cells)
 
     @staticmethod
     def _move_cell(cell: Any, xy: np.ndarray) -> Any:
@@ -184,7 +184,11 @@ class Tracker:
         return moved
 
     # ----------------------------------------------------------------- update
-    def update(self, packet: Any, grid: Any = None, letter_grid: Any = None) -> TrackingResult:
+    @property
+    def grid_shape(self):
+        return (self._frame.rows, self._frame.cols) if self._frame else None
+
+    def update(self, packet: Any, grid: Any = None, letter_grid: Any = None, *, read_callback=None) -> TrackingResult:
         cfg, sm, st = self.cfg, self.sm, self.stats
         self.events = []
         st.frames += 1
@@ -226,6 +230,11 @@ class Tracker:
             self._verify_left = cfg.swap_confirm_frames      # verification readings (catches same-size swaps)
 
         # 3) Letter stabilizer.
+
+        if (read_callback is not None and reading_active and ok_pose and sharp
+                and motion < cfg.stable_motion_px and not hit and not anchored
+                and self._swap_suspect == 0):
+            letter_grid = read_callback()
         grid_changed = swapped_stab = False
         if letter_grid is not None and reading_active:
             res = self.stab.update(letter_grid, packet.blur_score, motion)
@@ -245,7 +254,8 @@ class Tracker:
         state = sm.step(Observation(
             anchored=anchored, tracking_ok=tracking_ok, tracking_reason=reason, motion_px=motion,
             is_sharp=sharp, rotation_deg=rotation, letters_ready=self.stab.ready,
-            paper_swapped=swapped_stab or swapped_t2))
+            paper_swapped=swapped_stab or swapped_t2,
+            needs_read=(prev_state is S.TRACK and self.stab.stable_grid is None)))
 
         if state is not prev_state:
             self.events.append(f"{prev_state.value}->{state.value} ({sm.reason})")

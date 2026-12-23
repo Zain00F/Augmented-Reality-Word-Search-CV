@@ -1,4 +1,8 @@
 import argparse
+import os
+# Set before NumPy import; respect explicitly configured environment.
+for _var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ.setdefault(_var, "1")
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
@@ -6,7 +10,8 @@ import statistics
 import time
 import cv2 as cv
 import numpy as np
-
+from common.cycle_logger import CycleLogger
+from common.read_scheduler import ReadScheduler
 from common.config import (
     AR_CFG,
     BASE_DIR,
@@ -97,11 +102,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--words", default=_default_words_path(), help="Path to target words list (one word per line)")
     parser.add_argument("--mirror", action="store_true", help="Mirror display horizontally (keeps letters readable for T3)")
     parser.add_argument("--debug", action="store_true", help="Start with Debug Mode enabled")
+    parser.add_argument("--log-file", default=None, help="Path for cycle log file (default: logs/cycle_<ts>.log)")
+    parser.add_argument("--no-log", action="store_true", help="Disable per-cycle file logging")
+    parser.add_argument("--verbose-log", action="store_true", help="Include raw OCR grids on each read")
+    parser.add_argument("--sync-t3", action="store_true", help="Run T3 synchronously (diagnostic mode)")
+    parser.add_argument("--read-interval", type=float, default=0.15, help="Minimum camera OCR submission interval in seconds")
+    parser.add_argument("--cv-threads", type=int, default=2, help="OpenCV worker thread count")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
+    if args.read_interval < 0 or args.cv_threads < 1:
+        raise ValueError("read interval must be nonnegative and cv threads positive")
+    cv.setNumThreads(args.cv_threads)
     words_path = Path(args.words)
     if not words_path.is_file():
         print(f"Words file not found: {words_path}\nCreate it with one word per line or pass --words <path>.")
@@ -123,13 +137,14 @@ def main(argv: list[str] | None = None) -> None:
 
     preprocessor = Preprocessor(PREPROCESS_CFG)
     detector = GridDetector()
-    tracker = Tracker(TRACKING_CFG)
+    tracker = Tracker(replace(TRACKING_CFG, detect_during_lock=False))
     renderer = AROverlayRenderer(AR_CFG)
 
     cv.namedWindow(window_name, cv.WINDOW_NORMAL)
 
     fps_history: deque[float] = deque(maxlen=UI_CFG.fps_window_size)
     fps_ema = 0.0
+    inst_fps = 0.0
     prev_time = time.perf_counter()
     paused = False
     debug_mode = bool(args.debug)
@@ -144,7 +159,10 @@ def main(argv: list[str] | None = None) -> None:
     last_timings = StageTimings()
 
     def _reset_pipeline() -> None:
-        nonlocal word_results, last_tracking, last_lk_pts, last_grid_shape
+        nonlocal word_results, last_tracking, last_lk_pts, last_grid_shape, fps_ema
+        fps_history.clear()
+        fps_ema = 0.0
+        reader.invalidate()
         tracker.reset()
         renderer.reset()
         word_results = [WordResult(w, False) for w in words]
@@ -152,31 +170,44 @@ def main(argv: list[str] | None = None) -> None:
         last_lk_pts = None
         last_grid_shape = None
 
-    with Video(source=args.source, cfg=video_cfg) as src:
+    with CycleLogger(log_path=args.log_file, enabled=not args.no_log, verbose=args.verbose_log) as logger, Video(source=args.source, cfg=video_cfg) as src, ReadScheduler(
+        lambda rg: analyze(rg, words, tolerant=True, matcher=matcher, search_results=False),
+        asynchronous=src.is_live_camera and not args.sync_t3,
+        interval=args.read_interval if src.is_live_camera else 0.0,
+        frame_interval=1 if src.is_live_camera else 3,
+    ) as reader:
+        logger.log_header_info(str(args.source), words, mirror_display, debug_mode)
+        logger.log_event(f"opencv={cv.__version__} numpy={np.__version__} cv_threads={cv.getNumThreads()} async_t3={reader.pool is not None} interval={reader.interval} frame_interval={reader.frame_interval}")
         try:
             running = True
             while running:
                 restarted = False
                 for raw_frame in src:
+                    held_key = None
+                    was_paused = paused
                     while paused:
                         if last_rendered is not None:
                             active_toast = toast if time.perf_counter() < toast_until else ""
                             fps_med = statistics.median(fps_history) if fps_history else 0.0
-                            view = draw_status_bar(
-                                last_rendered.copy(), word_results, "PAUSED",
-                                fps_ema, fps_med, last_timings,
-                                debug_mode=debug_mode, stats=renderer.last_stats,
-                                packet=last_packet, tracking=last_tracking,
-                                t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
-                                toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
-                            )
-                            cv.imshow(window_name, view)
+                            view_key = (debug_mode, active_toast)
+                            if view_key != held_key:
+                                held_key = view_key
+                                view = draw_status_bar(
+                                    last_rendered.copy(), word_results, "PAUSED",
+                                    fps_ema, fps_med, last_timings,
+                                    debug_mode=debug_mode, stats=renderer.last_stats,
+                                    packet=last_packet, tracking=last_tracking,
+                                    t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
+                                    toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
+                                )
+                                cv.imshow(window_name, view)
 
                         pkey = cv.waitKey(30) & 0xFF
                         if pkey in keys.quit_keys or window_closed(window_name):
                             return
                         elif pkey == keys.pause:
                             paused, prev_time = False, time.perf_counter()
+                            logger.log_event("resume")
                         elif pkey == keys.restart:
                             paused = False
                             src.restart()
@@ -191,12 +222,16 @@ def main(argv: list[str] | None = None) -> None:
 
                     if restarted:
                         break
+                    if was_paused and src.is_live_camera:
+                        # The iterator fetched this frame before the pause; do not recognize it.
+                        continue
 
                     timings = StageTimings()
 
                     # T1: Preprocessing
                     t0 = time.perf_counter()
-                    packet = preprocessor.process(raw_frame)
+                    detect_due = src.is_single_image or tracker.needs_detection()
+                    packet = preprocessor.process(raw_frame, need_detection=detect_due or debug_mode)
                     timings.t1_ms = (time.perf_counter() - t0) * 1000.0
 
                     if src.is_single_image:
@@ -227,31 +262,31 @@ def main(argv: list[str] | None = None) -> None:
                         lk_pts = None
                     else:
                         t0 = time.perf_counter()
-                        grid = detector.detect(packet) if tracker.needs_detection() else None
+                        grid = detector.detect(packet) if detect_due else None
                         timings.t2_ms = (time.perf_counter() - t0) * 1000.0
 
                         t0 = time.perf_counter()
-                        letter_grid = None
-                        if tracker.needs_reading(packet):
-                            rg = tracker.reading_grid(packet)
-                            if rg is not None:
-                                out = analyze(rg, words, tolerant=True, matcher=matcher)
-                                letter_grid = out[0] if out is not None else None
-                        timings.t3_ms = (time.perf_counter() - t0) * 1000.0
-
-                        t0 = time.perf_counter()
-                        tracking = tracker.update(packet, grid, letter_grid)
-                        timings.t4_ms = (time.perf_counter() - t0) * 1000.0
-
+                        reader.begin_frame()
+                        tracking = tracker.update(packet, grid, read_callback=lambda: reader.step(
+                            packet.frame_id, lambda: tracker.reading_grid(packet, map_cells=False)))
+                        timings.t3_ms = reader.main_ms
+                        timings.t4_ms = max(0.0, (time.perf_counter() - t0) * 1000.0 - reader.main_ms)
+                        letter_grid = reader.completed_grid
+                        timings.t3_worker_ms = reader.completed_ms
+                        timings.t3_status = reader.status
+                        if not tracking.is_stable or not tracking.is_sharp or tracking.state in (TrackerState.SEARCH, TrackerState.LOST):
+                            reader.invalidate()
                         if tracking.state in (TrackerState.LOST, TrackerState.SEARCH):
                             word_results = [WordResult(w, False) for w in words]
                             grid_shape = None
                         else:
-                            if tracking.grid_changed and tracking.letters is not None:
+                            if tracking.letters is None:
+                                word_results = [WordResult(w, False) for w in words]
+                            elif tracking.grid_changed:
                                 t0 = time.perf_counter()
                                 word_results = search_stabilized_grid(tracking.letters, words)
                                 timings.t3_ms += (time.perf_counter() - t0) * 1000.0
-                            grid_shape = (grid.rows, grid.cols) if (grid is not None and grid.found) else last_grid_shape
+                            grid_shape = tracker.grid_shape
 
                         lk_pts = _get_lk_points_full(tracker) if debug_mode else None
 
@@ -268,6 +303,7 @@ def main(argv: list[str] | None = None) -> None:
 
                     now = time.perf_counter()
                     dt = now - prev_time
+                    timings.frame_interval_ms = dt * 1000
                     prev_time = now
                     if dt > 0:
                         inst_fps = 1.0 / dt
@@ -280,19 +316,36 @@ def main(argv: list[str] | None = None) -> None:
                     last_tracking = disp_tracking
                     last_lk_pts = disp_lk
                     last_grid_shape = grid_shape
-                    last_timings = timings
 
                     active_toast = toast if time.perf_counter() < toast_until else ""
                     t0 = time.perf_counter()
                     view = draw_status_bar(
                         rendered.copy(), word_results, disp_tracking.state,
-                        fps_ema, fps_med, timings,
+                        fps_ema, fps_med, last_timings if fps_history and len(fps_history) > 1 else timings,
                         debug_mode=debug_mode, stats=renderer.last_stats,
                         packet=packet, tracking=disp_tracking,
                         t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
                         toast=active_toast, lk_points=disp_lk, grid_shape=grid_shape,
                     )
                     timings.t5_ms += (time.perf_counter() - t0) * 1000.0
+                    last_timings = timings
+
+                    logger.log_cycle(
+                        state=disp_tracking.state,
+                        timings=timings,
+                        fps_inst=inst_fps,
+                        fps_med=fps_med,
+                        packet=packet,
+                        tracking=tracking,
+                        stats=renderer.last_stats,
+                        word_results=word_results,
+                        grid_shape=grid_shape,
+                        raw_t3_grid=letter_grid,
+                        t2_ran=grid is not None,
+                        worker_ms=reader.completed_ms if not src.is_single_image else None,
+                        worker_state=reader.status if not src.is_single_image else "image",
+                        grid_changed=(src.is_single_image and letter_grid is not None) or tracking.grid_changed,
+                    )
                     cv.imshow(window_name, view)
 
                     key = cv.waitKey(1) & 0xFF
@@ -300,6 +353,8 @@ def main(argv: list[str] | None = None) -> None:
                         return
                     elif key == keys.pause:
                         paused = True
+                        reader.invalidate()
+                        logger.log_event("pause")
                     elif key == keys.restart:
                         src.restart()
                         _reset_pipeline()
@@ -319,18 +374,22 @@ def main(argv: list[str] | None = None) -> None:
                     break
 
                 end_label = "IMAGE" if src.is_single_image else "END"
+                held_key = None
                 while True:
                     active_toast = toast if time.perf_counter() < toast_until else ""
                     fps_med = statistics.median(fps_history) if fps_history else 0.0
-                    view = draw_status_bar(
-                        last_rendered.copy(), word_results, end_label,
-                        fps_ema, fps_med, last_timings,
-                        debug_mode=debug_mode, stats=renderer.last_stats,
-                        packet=last_packet, tracking=last_tracking,
-                        t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
-                        toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
-                    )
-                    cv.imshow(window_name, view)
+                    view_key = (debug_mode, active_toast)
+                    if held_key != view_key:
+                        held_key = view_key
+                        view = draw_status_bar(
+                            last_rendered.copy(), word_results, end_label,
+                            fps_ema, fps_med, last_timings,
+                            debug_mode=debug_mode, stats=renderer.last_stats,
+                            packet=last_packet, tracking=last_tracking,
+                            t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
+                            toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
+                        )
+                        cv.imshow(window_name, view)
 
                     ekey = cv.waitKey(30) & 0xFF
                     if ekey in keys.quit_keys or window_closed(window_name):

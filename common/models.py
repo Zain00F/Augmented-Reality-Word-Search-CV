@@ -1,4 +1,3 @@
-
 # This file contains the shared data structures (classes and dataclasses)
 # used to exchange information between different project modules.
 # Its purpose is to define a consistent structure for all stages.
@@ -20,6 +19,9 @@ class StageTimings:
     t3_ms: float = 0.0
     t4_ms: float = 0.0
     t5_ms: float = 0.0
+    t3_worker_ms: Optional[float] = None
+    t3_status: str = "idle"
+    frame_interval_ms: float = 0.0
 
     @property
     def total_ms(self) -> float:
@@ -44,8 +46,8 @@ class FramePacket:
     full_bgr: np.ndarray
     downscaled_bgr: np.ndarray
     gray: np.ndarray
-    denoised: np.ndarray
-    binary: np.ndarray
+    denoised: Optional[np.ndarray]
+    binary: Optional[np.ndarray]
     blur_score: float
 
 

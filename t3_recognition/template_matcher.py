@@ -280,6 +280,7 @@ class _Bank:
         self.sharp = sharp
         self.blurred = np.stack([_blur(row) for row in sharp]).astype(np.float32)
         self.letter_ids = np.asarray(letter_ids, dtype=np.int32)
+        self.normalized = _unit_rows(self.blurred)
         self.by_letter = by_letter
         self.holes = np.asarray([float(np.median(v)) for v in hole_samples], dtype=np.float32)
         self.aspect = np.asarray([float(np.median(v)) for v in aspect_samples], dtype=np.float32)
@@ -337,25 +338,16 @@ def template_feature_table() -> dict[str, dict[str, float]]:
     return table
 
 
+def _unit_rows(glyphs: np.ndarray) -> np.ndarray:
+    rows = glyphs.reshape(glyphs.shape[0], -1).astype(np.float32, copy=False)
+    rows = rows - rows.mean(axis=1, keepdims=True)
+    norms = np.linalg.norm(rows, axis=1, keepdims=True)
+    np.maximum(norms, 1e-8, out=norms)
+    rows /= norms
+    return rows
+
 def _zncc_matrix(glyphs: np.ndarray, templates: np.ndarray) -> np.ndarray:
-    """Pairwise zero-mean NCC, shape ``(N, M)``.
-
-    Vectorised form of ``normalized_cross_correlation``: subtract the mean,
-    L2-normalise each row, then one matrix product. Negative scores are kept
-    here and clipped by the caller; a negative correlation is not a match.
-    """
-    left = glyphs.reshape(glyphs.shape[0], -1).astype(np.float32, copy=False)
-    right = templates.reshape(templates.shape[0], -1).astype(np.float32, copy=False)
-    left = left - left.mean(axis=1, keepdims=True)
-    right = right - right.mean(axis=1, keepdims=True)
-    left_energy = np.linalg.norm(left, axis=1, keepdims=True)
-    right_energy = np.linalg.norm(right, axis=1, keepdims=True)
-    np.maximum(left_energy, 1e-8, out=left_energy)
-    np.maximum(right_energy, 1e-8, out=right_energy)
-    left /= left_energy
-    right /= right_energy
-    return left @ right.T
-
+    return _unit_rows(glyphs) @ _unit_rows(templates).T
 
 def _batch_aspect(glyphs: np.ndarray) -> np.ndarray:
     ink = glyphs > 0.5
@@ -392,23 +384,16 @@ def _batch_stem(glyphs: np.ndarray) -> np.ndarray:
     count, size = glyphs.shape[0], glyphs.shape[1]
     row_has_ink = ink.any(axis=2)                                   # (N, S)
     first_ink = np.where(row_has_ink, ink.argmax(axis=2), size)      # leftmost ink column per row
-    out = np.zeros(count, dtype=np.float32)
-    for index in range(count):
-        rows = np.flatnonzero(row_has_ink[index])
-        if rows.size == 0:
-            continue
-        top, bottom = rows.min(), rows.max()
-        height = bottom - top + 1
-        lo = int(round(top + STEM_BAND * height))
-        hi = int(round(bottom + 1 - STEM_BAND * height))
-        band = first_ink[index, lo:hi]
-        band = band[band < size]
-        if band.size == 0:
-            continue
-        left = first_ink[index, rows].min()
-        out[index] = float(np.mean(band <= left + STEM_TOLERANCE_PX))
-    return out
-
+    top = row_has_ink.argmax(axis=1)
+    bottom = size - 1 - row_has_ink[:, ::-1].argmax(axis=1)
+    height = bottom - top + 1
+    lo = np.rint(top + STEM_BAND * height).astype(int)
+    hi = np.rint(bottom + 1 - STEM_BAND * height).astype(int)
+    band = (np.arange(size)[None, :] >= lo[:, None]) & (np.arange(size)[None, :] < hi[:, None]) & row_has_ink
+    left = first_ink.min(axis=1)
+    counts = band.sum(axis=1)
+    matched = (band & (first_ink <= left[:, None] + STEM_TOLERANCE_PX)).sum(axis=1)
+    return np.divide(matched, counts, out=np.zeros(count, np.float32), where=counts != 0)
 
 class TemplateMatcher:
     """Score many normalized glyphs against the cached A–Z bank."""
@@ -447,12 +432,9 @@ class TemplateMatcher:
         blurred = np.empty_like(glyphs)
         for index in range(count):
             blurred[index] = _blur(glyphs[index])
-        scores = _zncc_matrix(blurred, bank.blurred)
-
-        letter_scores = np.full((count, len(ALPHABET)), -1.0, dtype=np.float32)
-        for letter_index in range(len(ALPHABET)):
-            columns = bank.letter_ids == letter_index
-            letter_scores[:, letter_index] = scores[:, columns].max(axis=1)
+        scores = _unit_rows(blurred) @ bank.normalized.T
+        # Bank construction groups an equal number of templates per letter.
+        letter_scores = scores.reshape(count, len(ALPHABET), -1).max(axis=2)
         # A negative correlation is "not this letter", not a negative confidence.
         np.clip(letter_scores, 0.0, 1.0, out=letter_scores)
 
@@ -519,16 +501,13 @@ def _top_candidates(letter_scores: np.ndarray, top_k: int = TOP_K) -> list[list[
     count, n_letters = letter_scores.shape
     k = min(top_k, n_letters)
     results: list[list[LetterCandidate]] = []
-    order_letters = np.arange(n_letters)
-    for row in letter_scores:
+    rankings = np.argsort(-letter_scores, axis=1, kind="stable")[:, :k]
+    for row, ranking in zip(letter_scores, rankings):
         # lexsort: the last key is the primary key. Higher score first,
         # then smaller letter index.
-        ranking = np.lexsort((order_letters, -row))[:k]
+
         results.append([
             LetterCandidate(letter=ALPHABET[int(index)], confidence=float(row[index]))
             for index in ranking
         ])
     return results
-
-
-

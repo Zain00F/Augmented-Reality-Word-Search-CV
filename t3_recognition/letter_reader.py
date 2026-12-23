@@ -471,6 +471,7 @@ def analyze(
     tolerant: bool = True,
     all_occurrences: bool = False,
     matcher: TemplateMatcher | None = None,
+    search_results: bool = True,
 ) -> tuple[LetterGrid, list[WordResult]] | None:
     """Read ``grid_result`` and search ``words``.
 
@@ -512,13 +513,11 @@ def analyze(
             if glyph is not None:
                 hole_counts[row * cols + col] = float(count_holes(glyph))
 
-    batch = np.zeros((4 * rows * cols, GLYPH_SIZE, GLYPH_SIZE), dtype=np.float32)
+    base = np.zeros((rows * cols, GLYPH_SIZE, GLYPH_SIZE), dtype=np.float32)
     for index, glyph in enumerate(glyphs):
-        if glyph is None:
-            continue
-        batch[index] = glyph
-        for k in range(1, 4):
-            batch[k * rows * cols + index] = np.rot90(glyph, k)
+        if glyph is not None:
+            base[index] = glyph
+    batch = np.concatenate([np.rot90(base, k, axes=(1, 2)) for k in range(4)])
     holes_batch = np.concatenate([hole_counts, hole_counts, hole_counts, hole_counts])
 
     if matcher is None:
@@ -583,7 +582,7 @@ def analyze(
         confidence=chosen["upright_confidence"],
         tolerant=tolerant,
         all_occurrences=all_occurrences,
-    )
+    ) if search_results else []
     mapped = [_map_result(item, rows, cols, k_star) for item in final]
     letter_grid = LetterGrid(
         letters=chosen["letters"],
@@ -593,6 +592,3 @@ def analyze(
         orientation=k_star,
     )
     return letter_grid, mapped
-
-
-

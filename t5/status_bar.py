@@ -42,6 +42,8 @@ def _get_solid_bg(cache: dict[tuple[int, int], np.ndarray], h: int, w: int, colo
     if buf is None:
         buf = np.empty((h, w, 3), dtype=np.uint8)
         buf[:] = color
+        if len(cache) >= 16:
+            cache.clear()
         cache[(h, w)] = buf
     return buf
 
@@ -52,6 +54,8 @@ def _text_size(text: str, scale: float, thick: int) -> tuple[int, int]:
     if sz is None:
         (tw, th), _ = cv.getTextSize(text, cv.FONT_HERSHEY_SIMPLEX, scale, thick)
         sz = (tw, th)
+        if len(_TEXT_W_CACHE) >= 512:
+            _TEXT_W_CACHE.clear()
         _TEXT_W_CACHE[key] = sz
     return sz
 
@@ -238,6 +242,25 @@ def _draw_debug_grid_mesh(
                 ix, iy = int(round(px)), int(round(py))
                 cv.putText(img, lbl, (ix - 6, iy + 4), cv.FONT_HERSHEY_SIMPLEX, 0.36, (40, 195, 255), 1, cv.LINE_AA)
 
+
+def _draw_timing_bar(img: np.ndarray, timings: StageTimings, x: int, y: int, bar_w: int = 320, bar_h: int = 10) -> None:
+    """Stacked T1..T5 micro-bar scaled against the 66.7 ms (15 FPS) budget."""
+    budget_ms = 66.7
+    cv.rectangle(img, (x, y), (x + bar_w, y + bar_h), (45, 45, 52), -1)
+    vals = (timings.t1_ms, timings.t2_ms, timings.t3_ms, timings.t4_ms, timings.t5_ms)
+    cx = x
+    for (_, color), ms in zip(_STAGE_BAR_COLORS, vals):
+        if ms <= 0.0:
+            continue
+        seg_w = max(1, int(round((ms / budget_ms) * bar_w)))
+        x_end = min(x + bar_w, cx + seg_w)
+        if x_end > cx:
+            cv.rectangle(img, (cx, y), (x_end, y + bar_h), color, -1)
+            cx = x_end
+    cv.rectangle(img, (x, y), (x + bar_w, y + bar_h), (120, 120, 130), 1)
+    cv.putText(img, "15 FPS budget (66.7ms)", (x + bar_w + 8, y + bar_h - 1), cv.FONT_HERSHEY_SIMPLEX, 0.38, (180, 180, 190), 1, cv.LINE_AA)
+
+
 def draw_status_bar(
     img: np.ndarray,
     word_results: Sequence[WordResult],
@@ -359,6 +382,9 @@ def draw_status_bar(
             f"T1:{timings.t1_ms:.1f}  T2:{timings.t2_ms:.1f}  T3:{timings.t3_ms:.1f}  "
             f"T4:{timings.t4_ms:.1f}  T5:{timings.t5_ms:.1f} | Tot:{timings.total_ms:.1f} ms"
         )
+        if timings.t3_status != "idle":
+            worker = "" if timings.t3_worker_ms is None else f" {timings.t3_worker_ms:.0f}ms"
+            line2 += f" | OCR:{timings.t3_status}{worker}"
         extra = ""
         if tracking is not None:
             t2_pct = f" | T2:{100.0 * t2_ratio:.0f}%" if t2_ratio is not None else ""
@@ -374,6 +400,9 @@ def draw_status_bar(
         cv.putText(img, line2, (18, 50), font, 0.45, (205, 255, 205), 1, cv.LINE_AA)
         if extra:
             cv.putText(img, extra, (18, 70), font, 0.43, (185, 230, 255), 1, cv.LINE_AA)
+            _draw_timing_bar(img, timings, 18, 82)
+        else:
+            _draw_timing_bar(img, timings, 18, 62)
 
         if packet is not None and packet.binary is not None:
             iw = min(UI_CFG.debug_inset_size[0], fw // 5)

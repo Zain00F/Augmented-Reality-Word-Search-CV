@@ -141,7 +141,9 @@ def find_word_exact(matrix, word: str) -> list[list[tuple[int, int]]]:
     target = word.strip().upper()
     if not _is_az(target):
         return []
-    index = _first_letter_index(grid)
+    return _find_exact_indexed(grid, target, _first_letter_index(grid))
+
+def _find_exact_indexed(grid, target, index):
     found: list[list[tuple[int, int]]] = []
     seen: set[frozenset[tuple[int, int]]] = set()
     for start_row, start_col in index.get(target[0], []):
@@ -323,6 +325,7 @@ def find_words(
         candidate_grid = [[list(cell) for cell in row] for row in candidates]
 
     results: list[WordResult] = []
+    index = _first_letter_index(grid)
     for raw_word in words:
         word = str(raw_word).strip().upper()
         if not _is_az(word):
@@ -330,7 +333,7 @@ def find_words(
             results.append(_blank(str(raw_word)))
             continue
 
-        exact_paths = find_word_exact(grid, word)
+        exact_paths = _find_exact_indexed(grid, word, index)
         if exact_paths:
             chosen = exact_paths if all_occurrences else exact_paths[:1]
             for path in chosen:
@@ -349,6 +352,3 @@ def find_words(
         for path, _used, _support in chosen_hits:
             results.append(_result_from_path(word, path, uncertain=True))
     return results
-
-
-
