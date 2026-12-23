@@ -16,9 +16,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 IMGS_DIR = BASE_DIR / "imgs"
 SNAPSHOTS_DIR = IMGS_DIR / "snapshots"
 BENCHMARKS_DIR = BASE_DIR / "benchmarks"
+TEST_DIR = BASE_DIR / "data/t5_samples"
 
 VIDEOSOURCE_DIR = [
-    "0",                                  # 0: Default webcam
+    "0",         
+    TEST_DIR,# 0: Default webcam
     str(IMGS_DIR),                        # 1: Image folder
     str(IMGS_DIR / "1_solution.png"),     # 2: Single image
     str(IMGS_DIR / "2_solution.jpg"),     # 3: Single image

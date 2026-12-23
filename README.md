@@ -9,5 +9,6 @@
 
 ## Tests
 ```bash
-python -m pytest -s tests/test_t1.py
+python -m ar_wordsearch --source 0 --words data/words.txt
+python -m ar_wordsearch --source imgs/1.png --words data/words.txt
 ```

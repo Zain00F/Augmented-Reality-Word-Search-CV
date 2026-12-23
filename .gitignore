@@ -3,8 +3,10 @@ imgs
 **/*.pyc
 !t*
 !*.py
-!*.data
+!data
+!data/*.txt
 !.gitignore
 !common
 !tests
 !*.md
+!ar_wordsearch

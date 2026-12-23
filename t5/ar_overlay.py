@@ -29,7 +29,7 @@ def assign_word_colors(
 
 
 class PoseSmoother:
-    """Lightweight EMA smoother on the 4 grid corners with instant snap on jumps/resets."""
+    """Velocity-adaptive EMA smoother on the 4 grid corners with instant snap on jumps/resets."""
 
     def __init__(self, alpha: float = AR_CFG.pose_ema_alpha, snap_px: float = AR_CFG.pose_snap_px) -> None:
         self.alpha = float(alpha)
@@ -55,12 +55,14 @@ class PoseSmoother:
             if jump > self.snap_px:
                 self._corners = pts.copy()
             else:
-                self._corners = self.alpha * pts + (1.0 - self.alpha) * self._corners
+                t = max(0.0, min(1.0, (jump - 4.0) / 6.0))
+                eff_alpha = self.alpha + t * (0.88 - self.alpha)
+                self._corners = eff_alpha * pts + (1.0 - eff_alpha) * self._corners
         return self._corners
 
 
 class AROverlayRenderer:
-    """T5 cached warped-space AR overlay with ROI-only inverse projection and occlusion masking."""
+    """T5 cached warped-space AR overlay with ROI-only inverse projection and obstacle-aware masking."""
 
     def __init__(self, cfg: AROverlayConfig = AR_CFG, cell_px: int = WARP_CELL_PX) -> None:
         self.cfg = cfg
@@ -73,6 +75,10 @@ class AROverlayRenderer:
         self.overlay_redraw_count: int = 0
         self.last_stats = RenderStats()
 
+        # Clean warped reference patch (1/4 scale) for detecting any obstacle (pen, hand, sleeve)
+        self._ref_key: Optional[tuple[int, int]] = None
+        self._ref_warped: Optional[np.ndarray] = None
+
         # Reusable ROI buffers (reallocated only when ROI dimensions change)
         self._buf_shape: tuple[int, int] = (0, 0)
         self._swarp_bgr: Optional[np.ndarray] = None
@@ -81,6 +87,7 @@ class AROverlayRenderer:
         self._blend_buf: Optional[np.ndarray] = None
         self._occ_small: Optional[np.ndarray] = None
         self._k_open = cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))
+        self._k_ref_open = cv.getStructuringElement(cv.MORPH_ELLIPSE, (7, 7))
         self._k_dilate = cv.getStructuringElement(cv.MORPH_ELLIPSE, (5, 5))
 
     def reset(self) -> None:
@@ -88,6 +95,8 @@ class AROverlayRenderer:
         self._cache_sig = None
         self._overlay_bgr = None
         self._overlay_mask = None
+        self._ref_key = None
+        self._ref_warped = None
         self.last_stats = RenderStats()
 
     def _ensure_overlay_cache(
@@ -165,7 +174,7 @@ class AROverlayRenderer:
             self._blend_buf = np.empty((rh, rw, 3), dtype=np.uint8)
             self._occ_small = np.empty((max(1, rh // 4), max(1, rw // 4), 3), dtype=np.uint8)
 
-    def _fallback_occlusion_roi(self, roi_bgr: np.ndarray) -> Optional[np.ndarray]:
+    def _skin_occlusion_roi(self, roi_bgr: np.ndarray, quad_roi: np.ndarray) -> Optional[np.ndarray]:
         rh, rw = roi_bgr.shape[:2]
         ow, oh = max(1, rw // 4), max(1, rh // 4)
         cv.resize(roi_bgr, (ow, oh), dst=self._occ_small, interpolation=cv.INTER_NEAREST)
@@ -173,11 +182,75 @@ class AROverlayRenderer:
         skin = cv.inRange(ycrcb, _SKIN_LOWER, _SKIN_UPPER)
         if cv.countNonZero(skin) < int(0.003 * skin.size):
             return None
+        quad_small = np.round(quad_roi * np.array([ow / float(rw), oh / float(rh)])).astype(np.int32)
+        poly_mask = np.zeros((oh, ow), dtype=np.uint8)
+        cv.fillConvexPoly(poly_mask, quad_small, 255)
+        cv.bitwise_and(skin, poly_mask, dst=skin)
+        if cv.countNonZero(skin) < int(0.003 * skin.size):
+            return None
         skin = cv.morphologyEx(skin, cv.MORPH_OPEN, self._k_open)
         if cv.countNonZero(skin) < int(0.003 * skin.size):
             return None
         skin = cv.dilate(skin, self._k_dilate)
         return cv.resize(skin, (rw, rh), interpolation=cv.INTER_NEAREST)
+
+    def _ref_diff_occlusion_roi(
+        self,
+        roi_bgr: np.ndarray,
+        H_w2o: np.ndarray,
+        x0: int,
+        y0: int,
+        rows: int,
+        cols: int,
+    ) -> Optional[np.ndarray]:
+        """Compare live warped grid against clean locked reference to catch any obstacle (pen, sleeve, hand)."""
+        rh, rw = roi_bgr.shape[:2]
+        ref_w, ref_h = max(32, cols * 12), max(32, rows * 12)
+        scale_x = ref_w / float(cols * self.cell_px)
+        scale_y = ref_h / float(rows * self.cell_px)
+
+        H_w2roi = H_w2o.copy()
+        H_w2roi[0] -= x0 * H_w2roi[2]
+        H_w2roi[1] -= y0 * H_w2roi[2]
+        try:
+            H_roi2w = np.linalg.inv(H_w2roi)
+        except np.linalg.LinAlgError:
+            return None
+
+        H_roi2ref = H_roi2w.copy()
+        H_roi2ref[0] *= scale_x
+        H_roi2ref[1] *= scale_y
+
+        cur_bgr = cv.warpPerspective(roi_bgr, H_roi2ref, (ref_w, ref_h), flags=cv.INTER_LINEAR)
+        cur_gray = cv.cvtColor(cur_bgr, cv.COLOR_BGR2GRAY)
+        paper_lvl = float(np.percentile(cur_gray, 80))
+        if paper_lvl < 25.0:
+            return None
+        cur_norm = np.clip(cur_gray.astype(np.float32) * (220.0 / paper_lvl), 0, 255).astype(np.uint8)
+
+        if self._ref_key != (rows, cols) or self._ref_warped is None:
+            self._ref_key = (rows, cols)
+            self._ref_warped = cur_norm
+            return None
+
+        diff = cv.absdiff(cur_norm, self._ref_warped)
+        occ_ref = (diff > 34).astype(np.uint8) * 255
+        if cv.countNonZero(occ_ref) < int(0.005 * occ_ref.size):
+            cv.addWeighted(self._ref_warped, 0.95, cur_norm, 0.05, 0.0, dst=self._ref_warped)
+            return None
+
+        occ_ref = cv.morphologyEx(occ_ref, cv.MORPH_OPEN, self._k_ref_open)
+        if cv.countNonZero(occ_ref) < int(0.004 * occ_ref.size):
+            return None
+        occ_ref = cv.dilate(occ_ref, self._k_dilate)
+
+        H_ref2roi = H_w2roi.copy()
+        H_ref2roi[:, 0] /= scale_x
+        H_ref2roi[:, 1] /= scale_y
+        return cv.warpPerspective(
+            occ_ref, H_ref2roi, (rw, rh), flags=cv.INTER_NEAREST,
+            borderMode=cv.BORDER_CONSTANT, borderValue=0,
+        )
 
     @staticmethod
     def _infer_grid_shape(
@@ -226,6 +299,8 @@ class AROverlayRenderer:
         rows, cols = self._infer_grid_shape(tracking, grid_shape)
         if rows <= 0 or cols <= 0 or _state_str(tracking.state) in _RESET_STATES:
             self.smoother.update(None, tracking.state)
+            self._ref_key = None
+            self._ref_warped = None
             self.last_stats = RenderStats()
             return out
 
@@ -241,7 +316,6 @@ class AROverlayRenderer:
         cache_hit = self._ensure_overlay_cache(rows, cols, self.cell_px, word_results)
         fh, fw = out.shape[:2]
 
-        # Tight bounding-box ROI clamped to frame bounds
         x0 = max(0, int(np.floor(proj_corners[:, 0].min())))
         y0 = max(0, int(np.floor(proj_corners[:, 1].min())))
         x1 = min(fw, int(np.ceil(proj_corners[:, 0].max())) + 1)
@@ -254,12 +328,10 @@ class AROverlayRenderer:
         self._ensure_roi_buffers(rh, rw)
         sh, sw = self._swarp_bgr.shape[:2]
 
-        # Shift H_w2o into half-res ROI coords: S(sw/rw, sh/rh) @ T(-x0, -y0) @ H_w2o
         H_roi = H_w2o.copy()
         H_roi[0] = (H_roi[0] - x0 * H_roi[2]) * (sw / float(rw))
         H_roi[1] = (H_roi[1] - y0 * H_roi[2]) * (sh / float(rh))
 
-        # Single 3-ch half-res NEAREST warp (4x fewer pixels, zero alpha fringe)
         cv.warpPerspective(
             self._overlay_bgr, H_roi, (sw, sh),
             dst=self._swarp_bgr, flags=cv.INTER_NEAREST,
@@ -284,7 +356,13 @@ class AROverlayRenderer:
                     borderMode=cv.BORDER_CONSTANT, borderValue=0,
                 )
         elif self.cfg.occlusion_fallback:
-            occ_roi = self._fallback_occlusion_roi(roi)
+            quad_roi = proj_corners - np.array([x0, y0], dtype=np.float64)
+            skin_occ = self._skin_occlusion_roi(roi, quad_roi)
+            ref_occ = self._ref_diff_occlusion_roi(roi, H_w2o, x0, y0, rows, cols)
+            if skin_occ is not None and ref_occ is not None:
+                occ_roi = cv.bitwise_or(skin_occ, ref_occ)
+            else:
+                occ_roi = ref_occ if ref_occ is not None else skin_occ
 
         if occ_roi is not None:
             occ_bin = occ_roi > 0
