@@ -61,6 +61,29 @@ def search_stabilized_grid(letter_grid: LetterGrid, words: list[str]) -> list[Wo
     return mapped
 
 
+def _get_lk_points_full(tracker: Tracker) -> np.ndarray | None:
+    paper = getattr(tracker, "paper", None)
+    if paper is not None and paper.is_active and paper._cur_pts is not None and len(paper._cur_pts) > 0:
+        s = float(paper._scale) if paper._scale > 0 else 1.0
+        return paper._cur_pts / s
+    return None
+
+
+def _mirror_tracking_for_display(
+    tracking: TrackingResult, lk_pts: np.ndarray | None, fw: int
+) -> tuple[TrackingResult, np.ndarray | None]:
+    if tracking.corners_original is not None:
+        mc = tracking.corners_original.copy()
+        mc[:, 0] = (fw - 1) - mc[:, 0]
+        # Swap TL<->TR and BL<->BR so corner order stays consistent after horizontal flip
+        mc = mc[[1, 0, 3, 2]]
+        tracking = replace(tracking, corners_original=mc)
+    if lk_pts is not None:
+        lk_pts = lk_pts.copy()
+        lk_pts[:, 0] = (fw - 1) - lk_pts[:, 0]
+    return tracking, lk_pts
+
+
 def _default_words_path() -> str:
     if WORDS_PATH.is_file():
         return str(WORDS_PATH)
@@ -72,7 +95,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Classical CV Real-Time AR Word Search Solver")
     parser.add_argument("--source", default=VIDEOSOURCE_DIR[0], help="Camera index (0), video file, image, or folder")
     parser.add_argument("--words", default=_default_words_path(), help="Path to target words list (one word per line)")
-    parser.add_argument("--mirror", action="store_true", help="Mirror camera frames horizontally")
+    parser.add_argument("--mirror", action="store_true", help="Mirror display horizontally (keeps letters readable for T3)")
     parser.add_argument("--debug", action="store_true", help="Start with Debug Mode enabled")
     return parser.parse_args(argv)
 
@@ -91,7 +114,8 @@ def main(argv: list[str] | None = None) -> None:
 
     keys = UI_CFG.keys
     window_name = UI_CFG.window_name
-    video_cfg = replace(VIDEO_CFG, mirror=bool(args.mirror or VIDEO_CFG.mirror))
+    mirror_display = bool(args.mirror or VIDEO_CFG.mirror)
+    video_cfg = replace(VIDEO_CFG, mirror=False)
 
     # Warm up T3 template bank before opening the live stream
     matcher = TemplateMatcher()
@@ -112,18 +136,21 @@ def main(argv: list[str] | None = None) -> None:
     toast, toast_until = "", 0.0
 
     word_results: list[WordResult] = [WordResult(w, False) for w in words]
-    last_raw: np.ndarray | None = None
     last_rendered: np.ndarray | None = None
     last_packet: FramePacket | None = None
     last_tracking = TrackingResult(state=TrackerState.SEARCH)
+    last_lk_pts: np.ndarray | None = None
+    last_grid_shape: tuple[int, int] | None = None
     last_timings = StageTimings()
 
     def _reset_pipeline() -> None:
-        nonlocal word_results, last_tracking
+        nonlocal word_results, last_tracking, last_lk_pts, last_grid_shape
         tracker.reset()
         renderer.reset()
         word_results = [WordResult(w, False) for w in words]
         last_tracking = TrackingResult(state=TrackerState.SEARCH)
+        last_lk_pts = None
+        last_grid_shape = None
 
     with Video(source=args.source, cfg=video_cfg) as src:
         try:
@@ -140,7 +167,8 @@ def main(argv: list[str] | None = None) -> None:
                                 fps_ema, fps_med, last_timings,
                                 debug_mode=debug_mode, stats=renderer.last_stats,
                                 packet=last_packet, tracking=last_tracking,
-                                t2_ratio=tracker.stats.detect_ratio, toast=active_toast,
+                                t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
+                                toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
                             )
                             cv.imshow(window_name, view)
 
@@ -156,7 +184,7 @@ def main(argv: list[str] | None = None) -> None:
                             toast, toast_until = "Restarted", time.perf_counter() + UI_CFG.toast_duration_sec
                             restarted = True
                             break
-                        elif pkey == keys.snapshot:
+                        elif pkey == keys.snapshot and last_rendered is not None:
                             toast, toast_until = src.save_snapshot(last_rendered), time.perf_counter() + UI_CFG.toast_duration_sec
                         elif pkey == keys.debug:
                             debug_mode = not debug_mode
@@ -172,7 +200,6 @@ def main(argv: list[str] | None = None) -> None:
                     timings.t1_ms = (time.perf_counter() - t0) * 1000.0
 
                     if src.is_single_image:
-                        # Single-image fast path: solve immediately without T4 multi-frame warmup
                         t0 = time.perf_counter()
                         grid = detector.detect(packet)
                         timings.t2_ms = (time.perf_counter() - t0) * 1000.0
@@ -197,8 +224,8 @@ def main(argv: list[str] | None = None) -> None:
                             letters=letter_grid,
                         )
                         grid_shape = (grid.rows, grid.cols) if grid.found else None
+                        lk_pts = None
                     else:
-                        # Live stream: T2 & T3 gated by T4 tracker state machine
                         t0 = time.perf_counter()
                         grid = detector.detect(packet) if tracker.needs_detection() else None
                         timings.t2_ms = (time.perf_counter() - t0) * 1000.0
@@ -218,18 +245,25 @@ def main(argv: list[str] | None = None) -> None:
 
                         if tracking.state in (TrackerState.LOST, TrackerState.SEARCH):
                             word_results = [WordResult(w, False) for w in words]
-                        elif tracking.grid_changed and tracking.letters is not None:
-                            t0 = time.perf_counter()
-                            word_results = search_stabilized_grid(tracking.letters, words)
-                            timings.t3_ms += (time.perf_counter() - t0) * 1000.0
+                            grid_shape = None
+                        else:
+                            if tracking.grid_changed and tracking.letters is not None:
+                                t0 = time.perf_counter()
+                                word_results = search_stabilized_grid(tracking.letters, words)
+                                timings.t3_ms += (time.perf_counter() - t0) * 1000.0
+                            grid_shape = (grid.rows, grid.cols) if (grid is not None and grid.found) else last_grid_shape
 
-                        grid_shape = None
+                        lk_pts = _get_lk_points_full(tracker) if debug_mode else None
 
                     # T5: Cached AR overlay projection (ROI-only)
                     t0 = time.perf_counter()
                     rendered = renderer.render(
                         packet.full_bgr, tracking, word_results, grid_shape=grid_shape, in_place=False
                     )
+                    disp_tracking, disp_lk = tracking, lk_pts
+                    if mirror_display:
+                        rendered = cv.flip(rendered, 1)
+                        disp_tracking, disp_lk = _mirror_tracking_for_display(tracking, lk_pts, rendered.shape[1])
                     timings.t5_ms = (time.perf_counter() - t0) * 1000.0
 
                     now = time.perf_counter()
@@ -241,21 +275,22 @@ def main(argv: list[str] | None = None) -> None:
                         fps_history.append(inst_fps)
                     fps_med = statistics.median(fps_history) if fps_history else 0.0
 
-                    last_raw = raw_frame
                     last_rendered = rendered
                     last_packet = packet
-                    last_tracking = tracking
+                    last_tracking = disp_tracking
+                    last_lk_pts = disp_lk
+                    last_grid_shape = grid_shape
                     last_timings = timings
 
                     active_toast = toast if time.perf_counter() < toast_until else ""
                     t0 = time.perf_counter()
                     view = draw_status_bar(
-                        rendered.copy(), word_results, tracking.state,
+                        rendered.copy(), word_results, disp_tracking.state,
                         fps_ema, fps_med, timings,
                         debug_mode=debug_mode, stats=renderer.last_stats,
-                        packet=packet, tracking=tracking,
+                        packet=packet, tracking=disp_tracking,
                         t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
-                        toast=active_toast,
+                        toast=active_toast, lk_points=disp_lk, grid_shape=grid_shape,
                     )
                     timings.t5_ms += (time.perf_counter() - t0) * 1000.0
                     cv.imshow(window_name, view)
@@ -272,7 +307,7 @@ def main(argv: list[str] | None = None) -> None:
                         restarted = True
                         break
                     elif key == keys.snapshot:
-                        toast, toast_until = src.save_snapshot(raw_frame), time.perf_counter() + UI_CFG.toast_duration_sec
+                        toast, toast_until = src.save_snapshot(rendered), time.perf_counter() + UI_CFG.toast_duration_sec
                     elif key == keys.debug:
                         debug_mode = not debug_mode
 
@@ -293,7 +328,7 @@ def main(argv: list[str] | None = None) -> None:
                         debug_mode=debug_mode, stats=renderer.last_stats,
                         packet=last_packet, tracking=last_tracking,
                         t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
-                        toast=active_toast,
+                        toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
                     )
                     cv.imshow(window_name, view)
 
