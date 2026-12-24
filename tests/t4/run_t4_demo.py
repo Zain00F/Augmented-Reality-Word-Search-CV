@@ -1,16 +1,8 @@
-"""
-tests/t4/run_t4_demo.py - live T1 + T2 + T4 (+ T3 reading) demo with terminal logging.
+# Usage (from the repository root):
+#     python tests/t4/run_t4_demo.py                                   # uses data/words.txt
+#     python tests/t4/run_t4_demo.py --words path/to/words.txt         # custom word list
+#     python tests/t4/run_t4_demo.py --source clip.mp4 --no-window
 
-Usage (from the repository root):
-    python tests/t4/run_t4_demo.py                                   # uses data/words.txt
-    python tests/t4/run_t4_demo.py --words path/to/words.txt         # custom word list
-    python tests/t4/run_t4_demo.py --source clip.mp4 --no-window
-
-Keys: r = reset, q / ESC = quit.
-Terminal: one status line per second, one line per event (state change, anchor,
-re-anchor with measured drift, swap suspicion, loss reason, words found) and a
-statistical summary on exit (also on Ctrl+C).
-"""
 from __future__ import annotations
 
 import argparse
@@ -25,16 +17,16 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from common.config import TRACKING_CFG, WORDS_PATH                       # noqa: E402
-from common.models import LetterGrid, TrackerState as S, WordResult      # noqa: E402
-from t1.preprocess import Preprocessor                                   # noqa: E402
-from t1.video_capture import Video                                       # noqa: E402
-from t2.grid_detector import GridDetector                                # noqa: E402
-from t3_recognition.debug_overlay import draw_t3_overlay                 # noqa: E402
-from t3_recognition.letter_reader import analyze, map_cell_to_original   # noqa: E402
-from t3_recognition.template_matcher import GLYPH_SIZE, TemplateMatcher  # noqa: E402
-from t3_recognition.word_search_engine import find_words, load_words     # noqa: E402
-from t4.tracker import Tracker                                           # noqa: E402
+from common.config import TRACKING_CFG, WORDS_PATH                       
+from common.models import LetterGrid, TrackerState as S, WordResult      
+from t1.preprocess import Preprocessor                                   
+from t1.video_capture import Video                                       
+from t2.grid_detector import GridDetector                                
+from t3_recognition.debug_overlay import draw_t3_overlay                 
+from t3_recognition.letter_reader import analyze, map_cell_to_original   
+from t3_recognition.template_matcher import GLYPH_SIZE, TemplateMatcher  
+from t3_recognition.word_search_engine import find_words, load_words     
+from t4.tracker import Tracker                                           
 
 COLORS = {S.SEARCH: (200, 200, 200), S.LOCK: (0, 255, 255), S.READ: (0, 165, 255),
           S.TRACK: (0, 255, 0), S.LOST: (0, 0, 255)}

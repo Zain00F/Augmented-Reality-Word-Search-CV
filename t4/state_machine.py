@@ -1,24 +1,3 @@
-"""
-t4/state_machine.py - explicit 5-state machine for T4 (pure logic, no OpenCV).
-
-    SEARCH -> LOCK -> READ -> TRACK        LOST (any state) -> SEARCH
-
-Per-frame protocol for the controller (t4/tracker.py):
-    1. if sm.needs_detection():  run T2; if a grid is found, (re)initialize the
-                                 tracker on it (this is the "anchor").
-    2. if the tracker is active: tracker.update(packet)
-    3. if sm.needs_reading(is_sharp, motion_px): run T3 reader / stabilizer
-    4. sm.step(Observation(...))
-
-LOST lasts exactly one frame (so the HUD can show it); the next frame it
-behaves like SEARCH, so needs_detection() is already True there.
-
-Re-anchoring: LK drift accumulates slowly, so while in TRACK the machine asks
-for a fresh T2 detection when the last anchor is older than
-`reanchor_interval_frames` or the sheet rotated more than
-`reanchor_rotation_deg` since it. A cooldown between attempts (also after a
-failed one, e.g. a hand covering the grid) keeps T2 well under 20% of frames.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -47,7 +26,7 @@ class TrackingStateMachine:
         self.cfg = cfg
         self.reset()
 
-    # ------------------------------------------------------------------ state
+    # state
     def reset(self) -> None:
         """Back to SEARCH with all counters and statistics cleared (the 'R' key)."""
         self._state = S.SEARCH
@@ -79,7 +58,7 @@ class TrackingStateMachine:
         """Fraction of processed frames on which T2 ran (must stay <= 0.20 in a static scene)."""
         return self._detect_frames / self._frames if self._frames else 0.0
 
-    # ---------------------------------------------------------------- queries
+    # queries
     def _reanchor_due(self) -> bool:
         c = self.cfg
         return (self._state is S.TRACK
@@ -98,7 +77,7 @@ class TrackingStateMachine:
         return (self._state is S.READ and is_sharp
                 and motion_px < self.cfg.stable_motion_px)
 
-    # ------------------------------------------------------------------- step
+    #  step
     def step(self, obs: Observation) -> S:
         """Advance the machine by one frame and return the resulting state."""
         c = self.cfg

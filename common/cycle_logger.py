@@ -37,6 +37,7 @@ class CycleLogger:
         self._t2_count = 0
         self._worker_vals = deque(maxlen=10000)
         self._last_words_summary = ""
+        self._t2_in_track = 0
 
     def __enter__(self) -> CycleLogger:
         if not self.enabled:
@@ -91,6 +92,8 @@ class CycleLogger:
         if (t2_ran if t2_ran is not None else timings.t2_ms > 0.5):
             self._t2_count += 1
             self._t2_vals.append(timings.t2_ms)
+            if st in ("LOCK", "READ", "TRACK"):
+                self._t2_in_track += 1
         if worker_ms is not None:
             self._worker_vals.append(worker_ms)
         if timings.t3_ms > 0.5 or grid_changed:
@@ -214,6 +217,18 @@ class CycleLogger:
         self._fh.write(self._stats_line("T3(main)", self._t3_vals) + "\n")
         self._fh.write(self._stats_line("T3(worker)", self._worker_vals) + "\n")
         self._fh.write(f"  T2 attempts={self._t2_count}; timing percentiles use latest 10000 samples per metric\n")
+        active_frames = (
+            self._state_counts.get("LOCK", 0)
+            + self._state_counts.get("READ", 0)
+            + self._state_counts.get("TRACK", 0)
+        )
+        overall_pct = 100.0 * self._t2_count / max(self._frame_idx, 1)
+        active_pct = 100.0 * self._t2_in_track / max(active_frames, 1)
+        self._fh.write(
+            f"  T2 ratio: overall={self._t2_count}/{self._frame_idx} ({overall_pct:.1f}%) | "
+            f"while tracking={self._t2_in_track}/{active_frames} ({active_pct:.1f}%)\n"
+        )
+        
         self._fh.write(self._stats_line("T4", self._t4_vals) + "\n")
         self._fh.write(self._stats_line("T5", self._t5_vals) + "\n")
         self._fh.write(self._stats_line("TOTAL", self._tot_vals) + "\n")

@@ -103,12 +103,6 @@ import numpy as np
 
 
 class TrackerState(str, Enum):
-    """The five explicit pipeline states.
-
-    Always display a state through `.value`. __str__ is overridden as well so
-    that str()/f-strings give "SEARCH" instead of "TrackerState.SEARCH" on
-    Python 3.11+, where the formatting of mixed-in enums changed.
-    """
     SEARCH = "SEARCH"
     LOCK = "LOCK"
     READ = "READ"
@@ -121,7 +115,6 @@ class TrackerState(str, Enum):
 
 @dataclass(slots=True)
 class TrackingResult:
-    """T4 output for every frame; consumed by main.py and T5."""
     state: TrackerState
     # ---- Current paper pose (ORIGINAL_FRAME = full_bgr pixel coordinates) ----
     corners_original: Optional[np.ndarray] = None         # (4, 2) float32, [TL, TR, BR, BL]

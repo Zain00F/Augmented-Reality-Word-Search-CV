@@ -1,8 +1,3 @@
-"""
-tests/t4/test_state_machine.py - unit tests for t4/state_machine.py.
-
-Run from the repository root:  pytest tests/t4/test_state_machine.py -v
-"""
 from __future__ import annotations
 
 import dataclasses
@@ -46,7 +41,7 @@ def make(to=None):
     return sm
 
 
-# ---- basic transitions --------------------------------------------------------
+#  basic transitions 
 def test_initial_state():
     sm = make()
     assert sm.state is S.SEARCH and sm.needs_detection() and not sm.needs_reading()
@@ -99,7 +94,7 @@ def test_read_timeout_goes_lost():
     assert sm.state is S.LOST and sm.reason == "read_timeout"
 
 
-# ---- LOST handling ------------------------------------------------------------
+#  LOST handling 
 def test_tracking_failure_from_every_state_goes_lost():
     for prep in (to_lock, to_read, to_track):
         sm = make(prep)
@@ -135,7 +130,7 @@ def test_reset_returns_to_search_and_clears_stats():
     assert sm.state is S.SEARCH and sm.detect_ratio == 0.0 and sm.reason == "reset"
 
 
-# ---- re-anchoring ------------------------------------------------------------
+#  re-anchoring 
 def steps_until_detection(sm, limit=200, **kw):
     n = 0
     while not sm.needs_detection() and n < limit:
@@ -175,7 +170,7 @@ def test_failed_reanchor_backs_off_for_the_cooldown():
     assert sm.needs_detection()
 
 
-# ---- T2 budget (<= 20% of frames) ---------------------------------------------
+#  T2 budget (<= 20% of frames) 
 def simulate(n=1000, rot_rate=0.0, t2_ok=lambda i: True, cfg=TRACKING_CFG):
     """Mimics the controller loop. Rotation grows by rot_rate/frame and resets on a successful anchor."""
     sm, rot, read_count = TrackingStateMachine(cfg), 0.0, 0
@@ -205,7 +200,7 @@ def test_budget_when_t2_keeps_failing_after_lock():
     assert sm.state is S.TRACK and sm.detect_ratio <= 0.20
 
 
-# ---- fuzz: invariants hold for arbitrary observation sequences ----------------
+#  fuzz: invariants hold for arbitrary observation sequences 
 def test_fuzz_invariants():
     rng, sm = random.Random(0), TrackingStateMachine(CFG)
     for _ in range(5000):

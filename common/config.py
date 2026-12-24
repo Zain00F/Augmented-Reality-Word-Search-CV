@@ -158,12 +158,7 @@ from typing import Tuple
 
 @dataclass(frozen=True)
 class TrackingConfig:
-    """All T4 constants in one place.
-
-    The whole set (tracker + state machine + stabilizer) is declared at once so
-    that this shared file does not need to be edited again by T4.
-    """
-
+   
     # ---- Tracking image preprocessing (applied to packet.gray, width 640) ----
     normalize_exposure: bool = True        # global mean/std normalization (sudden exposure changes)
     normalize_target_std: float = 48.0
@@ -334,7 +329,7 @@ ALIGN_MIN_VALID_FRACTION = 0.40
 # ---------------------------------------------------------------------------
 
 # One word per line. Put the words printed under the puzzle here.
-WORDS_PATH = BASE_DIR / "data" / "words.txt"
+WORDS_PATH = BASE_DIR / "data" / "words2.txt"
 
 # main.py reads the grid once, keeps the result, and reads again every N frames.
 T3_REREAD_EVERY_FRAMES = 15

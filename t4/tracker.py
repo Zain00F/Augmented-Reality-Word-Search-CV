@@ -1,34 +1,3 @@
-"""
-t4/tracker.py - unified T4 controller (facade for main.py and T5).
-
-Wires PaperTracker (LK + RANSAC), TrackingStateMachine and TemporalStabilizer.
-It imports nothing from t1 / t2 / t3_recognition: T2 results arrive as a
-duck-typed GridResult and T3 results as a duck-typed LetterGrid.
-
-Per-frame protocol:
-    grid = detector.detect(packet) if tracker.needs_detection() else None
-    lg = None
-    if tracker.needs_reading(packet):
-        lg = <T3 reading of tracker.reading_grid(packet)>
-    result = tracker.update(packet, grid, lg)          # -> TrackingResult
-
-Design decisions:
-  * Motion is measured by LK BEFORE any re-anchor, so in LOCK (where T2 runs
-    every frame) motion_px is the real paper motion, not 0 from a fresh anchor.
-  * Re-anchoring keeps the warped coordinate frame of the first anchor. T2
-    orders corners relative to the SCREEN, the tracker follows PHYSICAL
-    corners: the T2 corners are cyclically shifted to the tracked ones (0..3
-    quarter-turns) and H_warped_to_original is rebuilt from the original
-    warped frame, so letters / T3 orientation / T5 overlays stay valid after a
-    90/180 degree rotation. Row/col counts are checked up to that transposition.
-  * rotation_deg = in-plane rotation of the tracked quad since the last anchor.
-  * paper_swapped in TRACK: a T2 detection that disagrees with the tracked quad
-    (far corners or wrong grid size) is NOT used and only counts as a suspect;
-    it takes `swap_confirm_frames` consecutive suspects to declare a swap, and
-    one agreeing detection clears them (a single bad T2 frame is harmless).
-    After every successful re-anchor a few verification readings are requested
-    so a new sheet with the same size and position is caught by the stabilizer.
-"""
 from __future__ import annotations
 
 import copy
@@ -101,7 +70,7 @@ class Tracker:
         self.events: List[str] = []          # human-readable events of the last update() call
         self._clear()
 
-    # ------------------------------------------------------------------ state
+    #  state
     def _clear(self) -> None:
         self._frame: Optional[_Frame] = None
         self._cur_corners: Optional[np.ndarray] = None
@@ -125,7 +94,7 @@ class Tracker:
     def state(self) -> S:
         return self.sm.state
 
-    # ---------------------------------------------------------------- queries
+    #  queries
     def needs_detection(self) -> bool:
         """T2 is needed in SEARCH/LOCK/LOST, when a re-anchor is due, or while a swap is being confirmed."""
         return self.sm.needs_detection() or self._swap_suspect > 0
@@ -141,7 +110,7 @@ class Tracker:
         return (self.sm.state is S.TRACK and self._verify_left > 0 and sharp
                 and self._last_motion < self.cfg.stable_motion_px)
 
-    # --------------------------------------------------------- grids for T3/T5
+    #  grids for T3/T5
     def tracked_grid(self, packet: Any = None, *, map_cells: bool = True) -> Optional[Any]:
         """The anchor GridResult moved to the current pose (corners, matrices, cell centers).
 
@@ -183,7 +152,7 @@ class Tracker:
         moved.center_original = new
         return moved
 
-    # ----------------------------------------------------------------- update
+    #  update
     @property
     def grid_shape(self):
         return (self._frame.rows, self._frame.cols) if self._frame else None
@@ -289,7 +258,7 @@ class Tracker:
             is_stable=ok_pose and motion < cfg.stable_motion_px, is_sharp=sharp,
             letters=self.stab.stable_grid, grid_changed=grid_changed, message=sm.reason)
 
-    # --------------------------------------------------------------- internals
+    #  internals
     def _set_current(self, corners: np.ndarray, H_w2o: np.ndarray, H_o2w: Optional[np.ndarray] = None) -> None:
         self._cur_corners = np.asarray(corners, np.float32).reshape(4, 2).copy()
         self._cur_H_w2o = np.asarray(H_w2o, np.float64).copy()

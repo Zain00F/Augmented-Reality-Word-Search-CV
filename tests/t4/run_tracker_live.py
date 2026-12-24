@@ -1,17 +1,3 @@
-"""
-tests/t4/run_tracker_live.py - live check of PaperTracker with the real T1 and T2.
-
-Usage (from the repository root):
-    python tests/t4/run_tracker_live.py                 # laptop webcam (source 0)
-    python tests/t4/run_tracker_live.py --source clip.mp4
-    python tests/t4/run_tracker_live.py --source Examples/sheet.jpg
-
-Loop logic:
-    tracker inactive -> run T2 (GridDetector) and try tracker.initialize()
-    tracker active   -> skip T2, run tracker.update() only
-
-Keys: r = reset tracker, q / ESC = quit.
-"""
 from __future__ import annotations
 
 import argparse
@@ -26,29 +12,18 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from t1.video_capture import Video          # noqa: E402
-from t1.preprocess import Preprocessor      # noqa: E402
-from t2.grid_detector import GridDetector   # noqa: E402
-from t4.paper_tracker import PaperTracker   # noqa: E402
+from t1.video_capture import Video          
+from t1.preprocess import Preprocessor     
+from t2.grid_detector import GridDetector   
+from t4.paper_tracker import PaperTracker   
 
-
-# # --- ADAPTER: the only places that depend on the exact T1 API. ---------------
-# # If your Video/Preprocessor signatures differ, fix these two helpers only.
-# def read_frame(video):
-#     """Return the next full-resolution BGR frame, or None when the source ends."""
-#     out = video.read()
-#     frame = out[1] if isinstance(out, tuple) else out   # accepts (ok, frame) or frame
-#     return frame
 
 
 def make_packet(pre, frame):
-    """Run T1 preprocessing and return a FramePacket."""
     return pre.process(frame)
-# -----------------------------------------------------------------------------
 
 
 def draw_overlay(view, tracker, pose, scale, mode, fps, detect_pct, last_reason):
-    """Draw the tracked quad, inlier/outlier points and the info bar."""
     if pose is not None and pose.valid:
         quad = pose.corners_original.astype(np.int32).reshape(-1, 1, 2)
         cv2.polylines(view, [quad], True, (0, 255, 255), 2)

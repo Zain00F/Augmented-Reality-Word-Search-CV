@@ -1,36 +1,3 @@
-"""
-t4/paper_tracker.py - paper pose tracking between video frames.
-
-Method: Lucas-Kanade optical flow (calcOpticalFlowPyrLK) + findHomography(RANSAC).
-Classical computer vision only (OpenCV + NumPy): no ML/DL, no OCR.
-
-Core idea (reference-anchored tracking):
-    Every tracked point keeps two coordinates:
-        ref_pt : its position in the *reference frame* (the frame where T2
-                 detected the grid)
-        cur_pt : its current position, updated frame to frame by LK
-    The homography is estimated directly as  ref -> cur  (instead of chaining
-    frame-to-frame matrices), so the matrix itself does not accumulate drift.
-    Then:
-        H_track   = H_cur @ inv(H_prev)          (frame_{t-1} -> frame_t)
-        H_w2o_new = H_ref2cur @ H_w2o_ref  ==  H_track @ H_w2o_prev
-
-Resolution handling:
-    LK runs on packet.gray (width 640) for speed. The resulting homography is
-    converted to full-frame coordinates with  H_full = S^-1 @ H_small @ S,
-    where S = diag(s, s, 1) and s = packet.scale_factor.
-
-Robustness:
-    * Occlusion (~25%): points on a hand/pen violate the homography model, so
-      RANSAC (plus a forward-backward check) rejects them. They are dropped,
-      and replaced by fresh points inside the grid. Areas where points were
-      recently rejected are excluded from replenishment, so new features are
-      not spawned on the occluder itself.
-    * Lighting: global mean/std normalization (sudden exposure changes) and
-      CLAHE (local shadows) are applied to the tracking image of every frame.
-    * Motion: LK is seeded with a constant-velocity guess (the previous frame
-      motion), which reduces the bias LK has on rotation/scale and fast motion.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,9 +9,7 @@ import numpy as np
 from common.config import TRACKING_CFG, TrackingConfig
 
 
-# ----------------------------------------------------------------------------
 # Tracker output (local to t4/ so nothing else is added to common/)
-# ----------------------------------------------------------------------------
 @dataclass(slots=True)
 class PaperPose:
     valid: bool
@@ -62,9 +27,7 @@ class PaperPose:
     outlier_points_original: Optional[np.ndarray] = None  # (M, 2) rejected points (occlusion candidates, for T5)
 
 
-# ----------------------------------------------------------------------------
 # Helpers
-# ----------------------------------------------------------------------------
 def _scale_mat(s: float) -> np.ndarray:
     return np.array([[s, 0, 0], [0, s, 0], [0, 0, 1]], dtype=np.float64)
 
@@ -101,7 +64,7 @@ class PaperTracker:
         self._heat_decay = int(np.ceil(255.0 / max(1, cfg.occlusion_memory_frames)))
         self.reset()
 
-    # ------------------------------------------------------------------ state
+    #  state
     def reset(self) -> None:
         self._active = False
         self._prev_gray: Optional[np.ndarray] = None
@@ -122,7 +85,7 @@ class PaperTracker:
     def is_active(self) -> bool:
         return self._active
 
-    # -------------------------------------------------------- init (from T2)
+    #  init (from T2)
     def initialize(self, packet: Any, grid: Any) -> bool:
         """Anchor the reference on a grid detected by T2. Returns False if it cannot be tracked.
 
@@ -160,7 +123,7 @@ class PaperTracker:
         self._active = True
         return True
 
-    # ----------------------------------------------------------------- update
+    #  update
     def update(self, packet: Any) -> PaperPose:
         if not self._active or self._prev_gray is None:
             return PaperPose(valid=False, needs_redetection=True, reason="not_initialized")
@@ -176,7 +139,7 @@ class PaperTracker:
         if n0 == 0:
             return self._fail("no_points")
 
-        # --- 1) Forward LK + backward LK (forward-backward check) ---------------
+        #  1) Forward LK + backward LK (forward-backward check)
         p0 = self._cur_pts.reshape(-1, 1, 2)
         # Seed LK with the previous frame motion (constant-velocity model).
         guess = cv2.perspectiveTransform(p0.astype(np.float64), self._H_motion_small).astype(np.float32)
@@ -199,7 +162,7 @@ class PaperTracker:
         ref = self._ref_pts[good]
         cur = p1[good]
 
-        # --- 2) Homography ref -> cur with RANSAC (rejects hand/pen points) -----
+        #  2) Homography ref -> cur with RANSAC (rejects hand/pen points)
         H, inl = cv2.findHomography(
             ref, cur, cv2.RANSAC, cfg.ransac_thresh_px,
             maxIters=cfg.ransac_max_iters, confidence=cfg.ransac_confidence,
@@ -210,7 +173,7 @@ class PaperTracker:
         n_inl = int(inl.sum())
         inlier_ratio = n_inl / float(n0)
 
-        # --- 3) Quality metrics --------------------------------------------------
+        #  3) Quality metrics 
         proj = cv2.perspectiveTransform(ref[inl].reshape(-1, 1, 2).astype(np.float64), H).reshape(-1, 2)
         reproj_err = float(np.mean(np.linalg.norm(proj - cur[inl], axis=1))) / s   # full-frame px
 
@@ -221,7 +184,7 @@ class PaperTracker:
         if reproj_err > cfg.max_reproj_error_px:
             return self._fail("high_reproj_error", total=n0, tracked=n_inl, ratio=inlier_ratio, err=reproj_err)
 
-        # --- 4) New corners + geometric sanity checks ----------------------------
+        # 4) New corners + geometric sanity checks 
         corners_small_new = cv2.perspectiveTransform(
             self._ref_corners_small.reshape(1, 4, 2), H).reshape(4, 2)
         corners_full_new = (corners_small_new / s).astype(np.float32)
@@ -236,7 +199,7 @@ class PaperTracker:
         if quad_area_small < 1.0 or hull_area / quad_area_small < cfg.min_coverage:
             return self._fail("poor_coverage", total=n0, tracked=n_inl, ratio=inlier_ratio, err=reproj_err)
 
-        # --- 5) Full-frame matrices -----------------------------------------------
+        #  5) Full-frame matrices 
         H_ref2cur_full = _small_to_full(H, s)
         H_track = H_ref2cur_full @ np.linalg.inv(self._H_ref2cur_full)
         H_track /= H_track[2, 2]
@@ -258,7 +221,7 @@ class PaperTracker:
         self._mark_occlusion(rejected)
         outliers_full = (ransac_rejected / s).astype(np.float32)
 
-        # --- 6) Commit state: keep inliers only, then replenish ---------------------
+        # 6) Commit state: keep inliers only, then replenish 
         self._cur_pts = cur[inl].astype(np.float32)
         self._ref_pts = ref[inl].astype(np.float32)
         self._prev_gray = gray
@@ -293,7 +256,7 @@ class PaperTracker:
             outlier_points_original=outliers_full,
         )
 
-    # --------------------------------------------------------------- internals
+    #  internals
     def _prep(self, gray: np.ndarray) -> np.ndarray:
         """Tracking image preparation: exposure normalization + CLAHE (uneven lighting and shadows)."""
         if gray.ndim == 3:

@@ -1,10 +1,3 @@
-"""
-tests/t4/test_tracker.py - integration tests for t4/tracker.py (the unified controller).
-
-Run from the repository root:  pytest tests/t4/test_tracker.py -v
-A synthetic sheet is rendered with the Scene helper of test_paper_tracker.py; T2 and
-T3 are faked from ground truth (T2 orders corners relative to the screen, like the real one).
-"""
 from __future__ import annotations
 
 import ast
@@ -112,7 +105,7 @@ def to_track(rig, dst):
     assert rig.run_until(dst, lambda r: r.state is S.TRACK), "never reached TRACK"
 
 
-# ---- full cycle ----------------------------------------------------------------
+#  full cycle
 def test_happy_path_and_t2_budget():
     rig, dst = Rig(TRACKING_CFG), Scene().quad()
     img = rig.scene.render(dst)                                  # static scene
@@ -133,7 +126,7 @@ def test_lock_measures_real_motion():
     assert max(r.paper_motion_px for r in results if r.state is S.LOCK) > CFG.stable_motion_px
 
 
-# ---- re-anchoring ---------------------------------------------------------------------
+#  re-anchoring 
 def test_rotation_triggers_reanchor_and_keeps_the_warped_frame():
     rig, scene = Rig(), Scene()
     to_track(rig, scene.quad())
@@ -161,7 +154,7 @@ def test_h_track_composes_with_the_previous_matrix():
     assert np.allclose(composed, cur.H_warped_to_original / cur.H_warped_to_original[2, 2], atol=1e-6)
 
 
-# ---- paper swap -------------------------------------------------------------------------
+#  paper swap 
 def test_single_bad_t2_frame_is_not_a_swap():
     rig, dst = Rig(), Scene().quad()
     to_track(rig, dst)
@@ -201,7 +194,7 @@ def test_verification_with_same_sheet_ends_without_swap():
     assert rig.tracker.stats.reanchors >= 1 and not rig.tracker.needs_reading()
 
 
-# ---- robustness -----------------------------------------------------------------------------
+# robustness 
 def test_hand_over_a_quarter_keeps_tracking_and_letters():
     rig, scene = Rig(), Scene()
     quads = [scene.quad(cx=640 + 20 * np.sin(i / 12.0)) for i in range(120)]
@@ -233,7 +226,7 @@ def test_reset_returns_to_search():
     assert rig.step(dst).state is S.LOCK
 
 
-# ---- T3 / T5 helpers and isolation ------------------------------------------------------------
+# T3 / T5 helpers and isolation 
 def test_tracked_grid_moves_cells_and_renders_the_warp():
     rig, scene = Rig(), Scene()
     to_track(rig, scene.quad())

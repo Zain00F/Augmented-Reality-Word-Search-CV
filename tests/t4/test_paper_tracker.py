@@ -1,13 +1,5 @@
-"""
-tests/t4/test_paper_tracker.py - unit tests for t4/paper_tracker.py (PaperTracker).
+# pytest tests/t4/test_paper_tracker.py -v
 
-Run from the repository root:
-    pytest tests/t4/test_paper_tracker.py -v
-
-All scenes are synthetic (a rendered word-search sheet warped onto a 1280x720
-background), so no camera, no T1 and no T2 are needed. Ground-truth corners are
-known for every frame, which lets us measure tracking error in pixels.
-"""
 from __future__ import annotations
 
 import dataclasses
@@ -33,9 +25,7 @@ FRAME_W, FRAME_H = 1280, 720
 SCALE = 0.5  # downscaled width 640 / full width 1280, same as T1
 
 
-# =============================================================================
 # Synthetic scene helpers
-# =============================================================================
 class Scene:
     """A 12x12 letter sheet that can be rendered at any pose, with shadows and a fake hand."""
 
@@ -59,7 +49,7 @@ class Scene:
         self.src = np.float32([[20, 20], [side - 20, 20], [side - 20, side - 20], [20, side - 20]])
         self._bg_rng = np.random.default_rng(seed + 100)
 
-    # ---- geometry ----------------------------------------------------------
+    # geometry 
     def quad(self, cx=640.0, cy=360.0, scale=0.75, angle_deg=0.0, tilt=0.0) -> np.ndarray:
         """Destination quad [TL, TR, BR, BL]. `tilt` narrows the top edge (perspective)."""
         half = (self.side - 40) / 2.0 * scale
@@ -72,7 +62,7 @@ class Scene:
     def H_w2o(self, dst: np.ndarray) -> np.ndarray:
         return cv2.getPerspectiveTransform(self.src, dst.astype(np.float32)).astype(np.float64)
 
-    # ---- rendering -----------------------------------------------------------
+    #  rendering
     def render(self, dst: np.ndarray, shadow: str | None = None, gain: float = 1.0,
                hand: tuple | None = None) -> np.ndarray:
         H = self.H_w2o(dst)
@@ -148,9 +138,7 @@ def run_sequence(scene, tracker, quads, **render_kw):
     return poses, errs
 
 
-# =============================================================================
 # 1) Normal motion: rotation / zoom / tilt
-# =============================================================================
 def test_smooth_motion_stays_accurate(scene):
     def q(t):
         return scene.quad(cx=640 + 60 * np.sin(t / 30), cy=360 + 30 * np.cos(t / 20),
@@ -212,9 +200,7 @@ def test_homography_composition_is_consistent(scene):
     assert np.allclose(ident / ident[2, 2], np.eye(3), atol=1e-6)
 
 
-# =============================================================================
 # 2) Shadows / uneven lighting
-# =============================================================================
 @pytest.mark.parametrize("shadow", ["gradient", "patch"])
 def test_uneven_lighting(scene, shadow):
     def q(t):
@@ -236,9 +222,7 @@ def test_global_brightness_change(scene):
     assert np.max(errs) < 5.0
 
 
-# =============================================================================
 # 3) Occlusion (~25% of the sheet)
-# =============================================================================
 def _occlusion_quads(scene, n):
     return [scene.quad(cx=640 + 25 * np.sin(t / 15), cy=340 + 15 * np.cos(t / 18),
                        angle_deg=3 * np.sin(t / 20), scale=0.75) for t in range(n)]
@@ -297,9 +281,7 @@ def test_replenishment_avoids_the_occluder(scene):
     assert with_mask <= without_mask, f"exclusion mask did not help ({with_mask:.2f} vs {without_mask:.2f})"
 
 
-# =============================================================================
 # 4) Failure handling and needs_redetection
-# =============================================================================
 def test_update_before_initialize_requests_detection():
     pose = PaperTracker().update(SimpleNamespace(scale_factor=SCALE))
     assert not pose.valid and pose.needs_redetection and pose.reason == "not_initialized"
@@ -394,9 +376,7 @@ def test_reset_allows_a_fresh_start(scene):
     assert tracker.update(scene.packet(scene.render(dst))).valid
 
 
-# =============================================================================
 # 5) Helpers and speed
-# =============================================================================
 def test_small_to_full_matches_direct_point_mapping():
     s = 0.5
     H_small = np.array([[1.02, 0.03, 4.0], [-0.02, 0.98, -3.0], [1e-5, 2e-5, 1.0]])

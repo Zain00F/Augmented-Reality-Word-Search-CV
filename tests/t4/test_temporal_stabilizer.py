@@ -1,9 +1,3 @@
-"""
-tests/t4/test_temporal_stabilizer.py - unit tests for t4/temporal_stabilizer.py.
-
-Run from the repository root:  pytest tests/t4/test_temporal_stabilizer.py -v
-T3 readings are mocked with the real LetterGrid / LetterCandidate models.
-"""
 from __future__ import annotations
 
 import dataclasses
@@ -70,7 +64,7 @@ def settled(letters=None, **kw):
     return st, letters, res
 
 
-# ---- gating and stale readings --------------------------------------------------
+#  gating and stale readings 
 def test_blurry_or_moving_frames_are_never_used():
     st = TemporalStabilizer(CFG)
     g = truth()
@@ -86,7 +80,7 @@ def test_frozen_t3_reading_counts_once():
     assert not st.ready
 
 
-# ---- voting ---------------------------------------------------------------------
+# voting 
 def test_clean_stream_publishes_once():
     st, g, res = settled()
     assert sum(r.grid_changed for r in res) == 1
@@ -121,7 +115,7 @@ def test_late_correction_republishes():
     assert sum(r.grid_changed for r in res) == 2
 
 
-# ---- occlusion --------------------------------------------------------------------
+# occlusion
 def test_hand_does_not_erase_a_correct_reading():
     st, g, _ = settled()
     hide = quarter_mask(g.shape)
@@ -147,7 +141,7 @@ def test_wrong_letters_on_a_covered_quarter_do_not_cause_a_swap():
     assert st.stable_grid.letters == g.tolist()
 
 
-# ---- orientation ------------------------------------------------------------------
+#  orientation
 def test_occluded_frames_with_other_orientation_are_ignored():
     st, g, _ = settled()
     heavy = np.zeros(g.shape, bool)
@@ -166,7 +160,7 @@ def test_persistent_good_orientation_change_is_adopted_without_swap():
     assert any(r.grid_changed for r in res)
 
 
-# ---- paper swap -------------------------------------------------------------------
+# paper swap 
 def test_different_sheet_is_a_swap_after_the_confirm_frames():
     st, _, _ = settled()
     other = truth(seed=1)
@@ -190,7 +184,7 @@ def test_single_bad_frame_is_not_a_swap():
     assert st.stable_grid.letters == g.tolist()
 
 
-# ---- output contract -------------------------------------------------------------------
+# output contract
 def test_published_grid_is_a_valid_letter_grid_for_find_words():
     st, g, _ = settled()
     out = st.stable_grid

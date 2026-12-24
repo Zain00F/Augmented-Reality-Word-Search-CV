@@ -1,32 +1,3 @@
-"""
-t4/temporal_stabilizer.py - temporal voting over T3 letter readings.
-
-Turns the noisy per-frame LetterGrid stream of T3 into ONE stable grid:
-
-    * Frame gating: blurry frames (blur_score < blur_threshold) and frames where
-      the paper still moves (motion_px >= stable_motion_px) are never used.
-    * Stale readings: T3Recognizer re-reads only every few frames and returns
-      the SAME object in between. A reading that is the same object as the
-      previous one is ignored, otherwise one sample would fill the whole window.
-      (In READ, configure T3 to re-read every frame for a fast settle time.)
-    * Voting: per cell, confidence-weighted majority over a sliding window of
-      `vote_window` frames. "?" (empty/occluded) and low-confidence readings
-      abstain. A cell needs `vote_min_frames` votes to be decided.
-    * Occlusion safety: a decided cell is NEVER reverted to "?" because a hand
-      covers it; it only changes when another letter wins the window vote.
-    * Orientation: frames whose orientation differs from the locked one are
-      skipped; a new orientation is adopted only after `swap_confirm_frames`
-      consecutive well-covered frames (no paper_swapped in that case).
-    * Paper swap: a frame differs from the stable grid when its shape changed or
-      >= swap_cell_diff_ratio of the comparable cells disagree. The ratio is
-      above the 25% occlusion limit, and it must hold for `swap_confirm_frames`
-      consecutive frames, so a hand or a single bad frame cannot trigger it.
-    * Output: `grid_changed` is True only when the published letter matrix
-      changes (first publish included), so find_words() is not re-run needlessly.
-
-The published grid is a real common.models.LetterGrid (letters, confidence,
-top-3 candidates merged over the window, orientation), ready for find_words().
-"""
 from __future__ import annotations
 
 from collections import deque
@@ -83,7 +54,7 @@ class TemporalStabilizer:
         self.cfg = cfg
         self.reset()
 
-    # ------------------------------------------------------------------ state
+    #  state
     def reset(self) -> None:
         self._last_grid: Any = None
         self._begin(None)
@@ -115,7 +86,7 @@ class TemporalStabilizer:
         """Blur / stability gate: only sharp frames of a steady paper may be read."""
         return blur_score >= self.cfg.blur_threshold and motion_px < self.cfg.stable_motion_px
 
-    # ----------------------------------------------------------------- update
+    #  update
     def update(self, grid: Any, blur_score: float, motion_px: float) -> StabilizerResult:
         """Feed one T3 reading (duck-typed LetterGrid) together with this frame's blur and motion."""
         if not self.is_readable(blur_score, motion_px):
@@ -151,7 +122,7 @@ class TemporalStabilizer:
                 self._swap_streak = 0
         return self._add(frame, swapped)
 
-    # --------------------------------------------------------------- internals
+    # internals
     @staticmethod
     def _parse(grid: Any) -> Optional[_Frame]:
         try:
