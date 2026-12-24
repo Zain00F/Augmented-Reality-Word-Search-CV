@@ -1,0 +1,286 @@
+{
+  "image": "example_1.png",
+  "camera_sim": true,
+  "frame_size": [
+    1280,
+    720
+  ],
+  "grid_shape": [
+    10,
+    10
+  ],
+  "summary": {
+    "min_readable_cell_px": 24.0,
+    "min_readable_screen_height_pct": 33.3,
+    "max_readable_tilt_deg": 50,
+    "tracking_zoom_out_min_cell_px": 12.0,
+    "tracking_zoom_out_screen_height_pct": 16.7,
+    "tracking_zoom_out_end": "LOST (paper_swapped)",
+    "tracking_max_tilt_deg": 75.0,
+    "tracking_tilt_end": "never lost",
+    "tracking_max_rotation_deg": 180.0,
+    "tracking_rotation_end": "never lost"
+  },
+  "min_cell_size_trials": [
+    {
+      "cell_px": 50.0,
+      "screen_height_pct": 69.4,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 40.0,
+      "screen_height_pct": 55.5,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 35.0,
+      "screen_height_pct": 48.6,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 30.0,
+      "screen_height_pct": 41.7,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 27.0,
+      "screen_height_pct": 37.5,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 24.0,
+      "screen_height_pct": 33.3,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "cell_px": 21.0,
+      "screen_height_pct": 29.2,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "cell_px": 18.0,
+      "screen_height_pct": 25.0,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "cell_px": 16.0,
+      "screen_height_pct": 22.2,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "cell_px": 14.0,
+      "screen_height_pct": 19.4,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "cell_px": 12.0,
+      "screen_height_pct": 16.7,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "cell_px": 10.0,
+      "screen_height_pct": 13.9,
+      "t2_found": false,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    }
+  ],
+  "max_tilt_angle_trials": [
+    {
+      "tilt_deg": 0,
+      "cell_px": 40.0,
+      "screen_height_pct": 55.5,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 5,
+      "cell_px": 39.9,
+      "screen_height_pct": 55.4,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 10,
+      "cell_px": 39.5,
+      "screen_height_pct": 54.8,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 15,
+      "cell_px": 38.8,
+      "screen_height_pct": 53.9,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 20,
+      "cell_px": 37.8,
+      "screen_height_pct": 52.5,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 25,
+      "cell_px": 36.6,
+      "screen_height_pct": 50.8,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 30,
+      "cell_px": 35.1,
+      "screen_height_pct": 48.8,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 35,
+      "cell_px": 33.4,
+      "screen_height_pct": 46.4,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 40,
+      "cell_px": 31.4,
+      "screen_height_pct": 43.7,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 45,
+      "cell_px": 29.2,
+      "screen_height_pct": 40.6,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 50,
+      "cell_px": 26.8,
+      "screen_height_pct": 37.3,
+      "t2_found": true,
+      "words_ok": 8,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "PASS"
+    },
+    {
+      "tilt_deg": 55,
+      "cell_px": 24.2,
+      "screen_height_pct": 33.7,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "tilt_deg": 60,
+      "cell_px": 21.5,
+      "screen_height_pct": 29.9,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "tilt_deg": 65,
+      "cell_px": 18.7,
+      "screen_height_pct": 25.9,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    },
+    {
+      "tilt_deg": 70,
+      "cell_px": 15.8,
+      "screen_height_pct": 21.9,
+      "t2_found": true,
+      "words_ok": 0,
+      "words_total": 8,
+      "false_positives": 0,
+      "result": "FAIL"
+    }
+  ]
+}

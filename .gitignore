@@ -10,3 +10,5 @@ imgs
 !tests
 !*.md
 !ar_wordsearch
+!results/
+!results/**
