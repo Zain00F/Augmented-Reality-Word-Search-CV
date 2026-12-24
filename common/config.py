@@ -14,7 +14,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 IMGS_DIR = BASE_DIR / "imgs"
 SNAPSHOTS_DIR = IMGS_DIR / "snapshots"
-BENCHMARKS_DIR = BASE_DIR / "benchmarks"
+BENCHMARKS_DIR = BASE_DIR / "results/t5"
 TEST_DIR = BASE_DIR / "data/t5_samples"
 
 VIDEOSOURCE_DIR = [

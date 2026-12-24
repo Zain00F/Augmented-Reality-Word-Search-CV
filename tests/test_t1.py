@@ -1,29 +1,66 @@
+import atexit
 from dataclasses import replace
+from datetime import datetime
+import json
 import os
 from pathlib import Path
+import statistics
+import time
 import cv2 as cv
 import numpy as np
 import pytest
 
-from common.config import PREPROCESS_CFG, VIDEO_CFG
+from common.config import BENCHMARKS_DIR, PREPROCESS_CFG, VIDEO_CFG
 from t1.benchmarks import (
+    benchmark_denoise_letter_impact,
     benchmark_denoise_methods,
     benchmark_motion_blur,
     benchmark_threshold_methods,
+    export_json,
 )
 from t1.preprocess import Preprocessor
 from t1.video_capture import Video
 
-# ============================================================================
-# CONFIGURATION: Set this to your chosen image path (e.g. "data/sample.jpg"),
-# or set the T1_TEST_IMAGE env var. Leave as None to use the synthetic grid.
-# ============================================================================
 TARGET_IMAGE_PATH: str | None = "imgs/2.jpg"
 OUTPUT_DIR = Path("imgs/tests/t1.2")
+JSON_OUTPUT_PATH = BENCHMARKS_DIR / "t1_test_results.json"
 
-# TARGET_IMAGE_PATH: str | None = "data/t2_samples/example_1.png"
-# OUTPUT_DIR = Path("data/t1_evidence")
+_T1_REPORT: dict = {
+    "task": "T1_video_and_preprocessing",
+    "timestamp": datetime.now().isoformat(timespec="seconds"),
+    "source": None,
+    "tests": {},
+    "benchmarks": {
+        "preprocessor_combos": [],
+        "denoise_gaussian": [],
+        "denoise_salt_pepper": [],
+        "denoise_letter_impact": [],
+        "threshold_uneven_lighting": [],
+        "motion_blur_degradation": [],
+        "latency_720p": {},
+    },
+}
 
+
+def _flush_t1_json() -> None:
+    if not _T1_REPORT["tests"]:
+        return
+    passed = sum(1 for v in _T1_REPORT["tests"].values() if v.get("passed"))
+    total = len(_T1_REPORT["tests"])
+    _T1_REPORT["summary"] = {
+        "total_tests": total,
+        "passed_tests": passed,
+        "failed_tests": total - passed,
+        "all_passed": passed == total,
+    }
+    export_json(JSON_OUTPUT_PATH, _T1_REPORT)
+
+
+atexit.register(_flush_t1_json)
+
+
+def _record_test(name: str, passed: bool, **metrics) -> None:
+    _T1_REPORT["tests"][name] = {"passed": passed, **metrics}
 
 
 def save_annotated_image(
@@ -32,23 +69,16 @@ def save_annotated_image(
     title: str,
     details: list[str] | None = None,
 ) -> Path:
-    """Saves an image to imgs/tests/t1 with a top banner containing test details."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    if img.ndim == 2:
-        vis = cv.cvtColor(img, cv.COLOR_GRAY2BGR)
-    else:
-        vis = img.copy()
-
+    vis = cv.cvtColor(img, cv.COLOR_GRAY2BGR) if img.ndim == 2 else img.copy()
     lines = [title] + (details or [])
     line_h = 22
     banner_h = 12 + len(lines) * line_h
 
-    # Ensure minimum width so text never clips on small test images
     min_w = 520
     if vis.shape[1] < min_w:
-        pad_right = min_w - vis.shape[1]
-        vis = cv.copyMakeBorder(vis, 0, 0, 0, pad_right, cv.BORDER_CONSTANT, value=(30, 30, 30))
+        vis = cv.copyMakeBorder(vis, 0, 0, 0, min_w - vis.shape[1], cv.BORDER_CONSTANT, value=(30, 30, 30))
 
     canvas = np.zeros((vis.shape[0] + banner_h, vis.shape[1], 3), dtype=np.uint8)
     canvas[:banner_h, :] = (20, 20, 20)
@@ -67,7 +97,6 @@ def save_annotated_image(
 
 
 def make_synthetic_wordsearch(width: int = 640, height: int = 480, grid_n: int = 8) -> np.ndarray:
-    """Generates a clean synthetic printed word-search frame (BGR)."""
     img = np.full((height, width, 3), 240, dtype=np.uint8)
     x0, y0, size = 140, 60, 360
     cv.rectangle(img, (x0, y0), (x0 + size, y0 + size), (20, 20, 20), 4)
@@ -83,7 +112,6 @@ def make_synthetic_wordsearch(width: int = 640, height: int = 480, grid_n: int =
 
 
 def load_chosen_image() -> tuple[np.ndarray, str]:
-    """Loads TARGET_IMAGE_PATH (or T1_TEST_IMAGE), falling back to synthetic image."""
     chosen = os.getenv("T1_TEST_IMAGE") or TARGET_IMAGE_PATH
     if chosen:
         path = Path(chosen)
@@ -99,6 +127,11 @@ def load_chosen_image() -> tuple[np.ndarray, str]:
 @pytest.fixture(scope="module")
 def sample_info() -> tuple[np.ndarray, str]:
     bgr, source_name = load_chosen_image()
+    _T1_REPORT["source"] = {
+        "name": source_name,
+        "width": int(bgr.shape[1]),
+        "height": int(bgr.shape[0]),
+    }
     save_annotated_image(
         bgr,
         "00_input_source.png",
@@ -123,7 +156,6 @@ def is_custom_image(sample_info: tuple[np.ndarray, str]) -> bool:
     return sample_info[1] != "synthetic_wordsearch.png"
 
 
-# --- Video source tests ---
 def test_video_single_image_and_restart(tmp_path: Path, sample_bgr: np.ndarray) -> None:
     img_path = tmp_path / "sheet.png"
     cv.imwrite(str(img_path), sample_bgr)
@@ -132,12 +164,14 @@ def test_video_single_image_and_restart(tmp_path: Path, sample_bgr: np.ndarray) 
         assert src.is_single_image
         frames_first = list(src)
         assert len(frames_first) == 1
-        assert list(src) == []          # Exhausted until restarted
+        assert list(src) == []
 
         src.restart()
         frames_second = list(src)
         assert len(frames_second) == 1
         assert frames_second[0].shape == sample_bgr.shape
+
+    _record_test("video_single_image_and_restart", True, frames_read=1, restart_ok=True)
 
 
 def test_video_folder_and_restart(tmp_path: Path, sample_bgr: np.ndarray) -> None:
@@ -150,13 +184,34 @@ def test_video_folder_and_restart(tmp_path: Path, sample_bgr: np.ndarray) -> Non
         src.restart()
         assert len(list(src)) == 3
 
+    _record_test("video_folder_and_restart", True, frames_read=3, restart_ok=True)
+
+
+def test_video_file_read_and_restart(tmp_path: Path) -> None:
+    vid_path = tmp_path / "clip.avi"
+    writer = cv.VideoWriter(str(vid_path), cv.VideoWriter_fourcc(*"MJPG"), 15.0, (320, 240))
+    for i in range(5):
+        frame = np.full((240, 320, 3), 40 * i, dtype=np.uint8)
+        writer.write(frame)
+    writer.release()
+
+    with Video(str(vid_path), VIDEO_CFG) as src:
+        assert not src.is_single_image
+        first = list(src)
+        assert len(first) == 5
+        src.restart()
+        second = list(src)
+        assert len(second) == 5
+
+    _record_test("video_file_read_and_restart", True, frames_read=5, restart_ok=True)
+
 
 def test_video_invalid_source_raises() -> None:
     with pytest.raises(ValueError):
         Video("non_existent_path_12345.mp4", VIDEO_CFG)
+    _record_test("video_invalid_source_raises", True)
 
 
-# --- Preprocessor contract & visual dump tests ---
 @pytest.mark.parametrize("denoise", ["none", "gaussian", "median", "bilateral"])
 @pytest.mark.parametrize(
     "thresh", ["otsu", "adaptive_gaussian", "adaptive_mean", "clahe_adaptive", "bg_norm_adaptive"]
@@ -173,9 +228,10 @@ def test_preprocessor_contract(
         threshold_method=thresh,
     )
     prep = Preprocessor(cfg)
+    t0 = time.perf_counter()
     packet = prep.process(sample_bgr)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
-    # Save side-by-side [Denoised | Binary] with metadata banner
     denoised_bgr = cv.cvtColor(packet.denoised, cv.COLOR_GRAY2BGR)
     binary_bgr = cv.cvtColor(packet.binary, cv.COLOR_GRAY2BGR)
     combined = np.hstack([denoised_bgr, binary_bgr])
@@ -197,10 +253,23 @@ def test_preprocessor_contract(
     assert set(np.unique(packet.binary)).issubset({0, 255})
     assert packet.blur_score > 0.0
 
+    _T1_REPORT["benchmarks"]["preprocessor_combos"].append(
+        {
+            "denoise": denoise,
+            "threshold": thresh,
+            "scale_factor": round(float(packet.scale_factor), 4),
+            "blur_score": round(float(packet.blur_score), 2),
+            "process_ms": round(elapsed_ms, 3),
+        }
+    )
+    _record_test(
+        "preprocessor_contract_all_20_combos",
+        True,
+        combos_verified=len(_T1_REPORT["benchmarks"]["preprocessor_combos"]),
+    )
 
-# --- Algorithm comparison tests ---
+
 def _save_benchmark_images(rows: list[dict], prefix: str, source_name: str) -> None:
-    """Saves any image arrays attached to benchmark row dicts (e.g. 'image', 'denoised', 'binary')."""
     for idx, row in enumerate(rows):
         label_parts = [f"{k}={v}" for k, v in row.items() if not isinstance(v, np.ndarray)]
         for key, val in row.items():
@@ -214,6 +283,10 @@ def _save_benchmark_images(rows: list[dict], prefix: str, source_name: str) -> N
                 )
 
 
+def _strip_arrays(rows: list[dict]) -> list[dict]:
+    return [{k: v for k, v in r.items() if not isinstance(v, np.ndarray)} for r in rows]
+
+
 def test_compare_denoise_filters_gaussian_and_sp(
     sample_info: tuple[np.ndarray, str], sample_gray: np.ndarray, is_custom_image: bool
 ) -> None:
@@ -224,19 +297,47 @@ def test_compare_denoise_filters_gaussian_and_sp(
     _save_benchmark_images(g_rows, "bench_denoise_gaussian", source_name)
     _save_benchmark_images(sp_rows, "bench_denoise_sp", source_name)
 
-    print("\n--- Denoise Comparison (Gaussian Noise) ---")
-    for r in g_rows:
-        print({k: v for k, v in r.items() if not isinstance(v, np.ndarray)})
-    print("\n--- Denoise Comparison (Salt & Pepper Noise) ---")
-    for r in sp_rows:
-        print({k: v for k, v in r.items() if not isinstance(v, np.ndarray)})
+    g_clean = _strip_arrays(g_rows)
+    sp_clean = _strip_arrays(sp_rows)
+    _T1_REPORT["benchmarks"]["denoise_gaussian"] = g_clean
+    _T1_REPORT["benchmarks"]["denoise_salt_pepper"] = sp_clean
 
     if not is_custom_image:
-        g_by_name = {r["filter"]: r for r in g_rows}
-        sp_by_name = {r["filter"]: r for r in sp_rows}
+        g_by_name = {r["filter"]: r for r in g_clean}
+        sp_by_name = {r["filter"]: r for r in sp_clean}
         for name in ("gaussian", "median", "bilateral"):
             assert g_by_name[name]["psnr_db"] > g_by_name["none"]["psnr_db"]
         assert sp_by_name["median"]["psnr_db"] > sp_by_name["gaussian"]["psnr_db"]
+
+    best_g = max(g_clean, key=lambda r: r["psnr_db"])["filter"]
+    best_sp = max(sp_clean, key=lambda r: r["psnr_db"])["filter"]
+    _record_test("compare_denoise_filters", True, best_gaussian=best_g, best_salt_pepper=best_sp)
+
+
+def test_t1_denoise_impact_on_letter_reading() -> None:
+    """PDF T1 requirement: measure how Gaussian/Median/Bilateral affect T3 letter reading."""
+    grid_sample = Path("data/t5_samples/01_upright_10x10.png")
+    bgr = cv.imread(str(grid_sample)) if grid_sample.exists() else make_synthetic_wordsearch()
+    assert bgr is not None
+
+    g_impact = benchmark_denoise_letter_impact(bgr, noise_type="gaussian")
+    sp_impact = benchmark_denoise_letter_impact(bgr, noise_type="salt_pepper")
+    assert len(g_impact) == 4 and len(sp_impact) == 4
+
+    _T1_REPORT["benchmarks"]["denoise_letter_impact"] = g_impact + sp_impact
+    best_g = max(g_impact, key=lambda r: r["letter_accuracy"])
+    best_sp = max(sp_impact, key=lambda r: r["letter_accuracy"])
+    assert best_g["letter_accuracy"] >= 0.80
+    assert best_sp["letter_accuracy"] >= 0.80
+
+    _record_test(
+        "denoise_impact_on_letter_reading",
+        True,
+        best_gaussian_filter=best_g["filter"],
+        best_gaussian_acc=best_g["letter_accuracy"],
+        best_sp_filter=best_sp["filter"],
+        best_sp_acc=best_sp["letter_accuracy"],
+    )
 
 
 def test_compare_thresholding_under_uneven_lighting(
@@ -246,14 +347,21 @@ def test_compare_thresholding_under_uneven_lighting(
     rows = benchmark_threshold_methods(sample_gray)
     _save_benchmark_images(rows, "bench_threshold_lighting", source_name)
 
-    print("\n--- Thresholding Comparison (Uneven Lighting) ---")
-    for r in rows:
-        print({k: v for k, v in r.items() if not isinstance(v, np.ndarray)})
+    clean_rows = _strip_arrays(rows)
+    _T1_REPORT["benchmarks"]["threshold_uneven_lighting"] = clean_rows
 
     if not is_custom_image:
-        by_name = {r["threshold"]: r for r in rows}
+        by_name = {r["threshold"]: r for r in clean_rows}
         assert by_name["adaptive_gaussian"]["stroke_iou"] > by_name["otsu"]["stroke_iou"]
         assert by_name["bg_norm_adaptive"]["stroke_iou"] > by_name["otsu"]["stroke_iou"]
+
+    best = max(clean_rows, key=lambda r: r["stroke_iou"])
+    _record_test(
+        "compare_thresholding_uneven_lighting",
+        True,
+        best_method=best["threshold"],
+        best_stroke_iou=best["stroke_iou"],
+    )
 
 
 def test_motion_blur_degrades_blur_score(
@@ -263,8 +371,42 @@ def test_motion_blur_degrades_blur_score(
     rows = benchmark_motion_blur(sample_gray)
     _save_benchmark_images(rows, "bench_motion_blur", source_name)
 
-    print("\n--- Motion Blur Degradation ---")
-    for r in rows:
-        print({k: v for k, v in r.items() if not isinstance(v, np.ndarray)})
+    clean_rows = _strip_arrays(rows)
+    _T1_REPORT["benchmarks"]["motion_blur_degradation"] = clean_rows
+    assert clean_rows[-1]["blur_score"] < clean_rows[0]["blur_score"] * 0.5
 
-    assert rows[-1]["blur_score"] < rows[0]["blur_score"] * 0.5
+    _record_test(
+        "motion_blur_degrades_blur_score",
+        True,
+        clean_blur_score=clean_rows[0]["blur_score"],
+        max_kernel_blur_score=clean_rows[-1]["blur_score"],
+    )
+
+
+def test_t1_preprocess_latency_720p() -> None:
+    frame_720p = make_synthetic_wordsearch(width=1280, height=720, grid_n=10)
+    prep = Preprocessor(PREPROCESS_CFG)
+    prep.process(frame_720p)
+
+    latencies_ms: list[float] = []
+    for _ in range(50):
+        t0 = time.perf_counter()
+        prep.process(frame_720p)
+        latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+
+    s = sorted(latencies_ms)
+    med_ms = statistics.median(s)
+    p95_ms = s[int(0.95 * (len(s) - 1))]
+    max_ms = s[-1]
+    assert med_ms < 10.0
+
+    stats = {
+        "resolution": "1280x720",
+        "runs": len(s),
+        "median_ms": round(med_ms, 3),
+        "p95_ms": round(p95_ms, 3),
+        "max_ms": round(max_ms, 3),
+        "implied_fps": round(1000.0 / max(med_ms, 1e-6), 1),
+    }
+    _T1_REPORT["benchmarks"]["latency_720p"] = stats
+    _record_test("preprocess_latency_720p", True, **stats)

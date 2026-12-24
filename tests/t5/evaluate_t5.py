@@ -1,4 +1,5 @@
 import csv
+from datetime import datetime
 import json
 import statistics
 import sys
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from common.config import AR_CFG
+from common.config import AR_CFG, BENCHMARKS_DIR
 from common.models import StageTimings, TrackerState, TrackingResult, WordResult
 from t5.ar_overlay import AROverlayRenderer
 from t5.status_bar import draw_status_bar
@@ -20,13 +21,15 @@ from t5.status_bar import draw_status_bar
 def evaluate_t5_suite(
     samples_dir: Path = ROOT / "data" / "t5_samples",
     out_dir: Path = ROOT / "imgs" / "tests" / "t5" / "suite",
-) -> None:
+    json_out: Path = BENCHMARKS_DIR / "t5_evaluation_results.json",
+) -> dict:
     gt_path = samples_dir / "ground_truth.json"
     if not gt_path.exists():
         raise FileNotFoundError(f"Missing {gt_path}. Run tests/t5/generate_t5_samples.py first.")
 
     gt = json.loads(gt_path.read_text(encoding="utf-8"))
     out_dir.mkdir(parents=True, exist_ok=True)
+    json_out.parent.mkdir(parents=True, exist_ok=True)
 
     rows_csv: list[dict] = []
     print(f"{'case':28s} {'grid':6s} {'reproj':>8s} {'cache':>6s} {'occ_leak':>9s} {'ms':>6s} {'status'}")
@@ -115,7 +118,9 @@ def evaluate_t5_suite(
         renderer.render(frame, TrackingResult(TrackerState.TRACK, corners_original=noisy), words, grid_shape=(10, 10))
         raw_errs.append(float(np.linalg.norm(noisy - base_quad, axis=1).mean()))
         smooth_errs.append(float(np.linalg.norm(renderer.smoother._corners - base_quad, axis=1).mean()))
-    jitter_ok = statistics.mean(smooth_errs) < statistics.mean(raw_errs)
+    raw_jitter = statistics.mean(raw_errs)
+    smooth_jitter = statistics.mean(smooth_errs)
+    jitter_ok = smooth_jitter < raw_jitter
 
     jumped = base_quad + 60.0
     renderer.render(frame, TrackingResult(TrackerState.TRACK, corners_original=jumped), words, grid_shape=(10, 10))
@@ -125,8 +130,8 @@ def evaluate_t5_suite(
     reset_ok = renderer.smoother._corners is None
 
     print(
-        f"\nTemporal Pose Check -> raw_jitter={statistics.mean(raw_errs):.2f}px "
-        f"smoothed={statistics.mean(smooth_errs):.2f}px (damped={jitter_ok}) | "
+        f"\nTemporal Pose Check -> raw_jitter={raw_jitter:.2f}px "
+        f"smoothed={smooth_jitter:.2f}px (damped={jitter_ok}) | "
         f"jump_snap={snap_ok} | lost_reset={reset_ok}"
     )
 
@@ -135,9 +140,39 @@ def evaluate_t5_suite(
         w.writeheader()
         w.writerows(rows_csv)
 
+    render_ms_vals = sorted(r["render_ms"] for r in rows_csv)
+    payload = {
+        "task": "T5_evaluation_suite",
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "samples_dir": str(samples_dir),
+        "summary": {
+            "total_cases": len(rows_csv),
+            "passed_cases": len(rows_csv) - failures,
+            "failed_cases": failures,
+            "pass_rate": round((len(rows_csv) - failures) / max(1, len(rows_csv)), 4),
+            "median_render_ms": round(statistics.median(render_ms_vals), 3),
+            "p95_render_ms": round(render_ms_vals[int(0.95 * (len(render_ms_vals) - 1))], 3),
+            "max_reprojection_error_px": round(max(r["reproj_px"] for r in rows_csv), 4),
+            "all_passed": (failures == 0) and jitter_ok and snap_ok and reset_ok,
+        },
+        "temporal_pose_check": {
+            "raw_jitter_px": round(raw_jitter, 3),
+            "smoothed_jitter_px": round(smooth_jitter, 3),
+            "damping_ratio": round(smooth_jitter / max(raw_jitter, 1e-6), 4),
+            "damped": jitter_ok,
+            "jump_snap": snap_ok,
+            "lost_reset": reset_ok,
+        },
+        "cases": rows_csv,
+    }
+    json_text = json.dumps(payload, indent=2)
+    (out_dir / "summary.json").write_text(json_text, encoding="utf-8")
+    json_out.write_text(json_text, encoding="utf-8")
+
     if failures or not (jitter_ok and snap_ok and reset_ok):
         sys.exit(1)
-    print(f"All {len(rows_csv)} cases + temporal checks PASSED. Outputs saved to '{out_dir}'.")
+    print(f"All {len(rows_csv)} cases + temporal checks PASSED. JSON saved to '{json_out}'.")
+    return payload
 
 
 if __name__ == "__main__":

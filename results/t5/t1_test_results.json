@@ -1,0 +1,434 @@
+{
+  "task": "T1_video_and_preprocessing",
+  "timestamp": "2026-12-25T01:35:36",
+  "source": {
+    "name": "2.jpg",
+    "width": 1280,
+    "height": 960
+  },
+  "tests": {
+    "video_single_image_and_restart": {
+      "passed": true,
+      "frames_read": 1,
+      "restart_ok": true
+    },
+    "video_folder_and_restart": {
+      "passed": true,
+      "frames_read": 3,
+      "restart_ok": true
+    },
+    "video_file_read_and_restart": {
+      "passed": true,
+      "frames_read": 5,
+      "restart_ok": true
+    },
+    "video_invalid_source_raises": {
+      "passed": true
+    },
+    "preprocessor_contract_all_20_combos": {
+      "passed": true,
+      "combos_verified": 20
+    },
+    "compare_denoise_filters": {
+      "passed": true,
+      "best_gaussian": "bilateral",
+      "best_salt_pepper": "median"
+    },
+    "denoise_impact_on_letter_reading": {
+      "passed": true,
+      "best_gaussian_filter": "none",
+      "best_gaussian_acc": 1.0,
+      "best_sp_filter": "none",
+      "best_sp_acc": 1.0
+    },
+    "compare_thresholding_uneven_lighting": {
+      "passed": true,
+      "best_method": "otsu",
+      "best_stroke_iou": 0.9854
+    },
+    "motion_blur_degrades_blur_score": {
+      "passed": true,
+      "clean_blur_score": 367.31,
+      "max_kernel_blur_score": 12.5
+    },
+    "preprocess_latency_720p": {
+      "passed": true,
+      "resolution": "1280x720",
+      "runs": 50,
+      "median_ms": 4.695,
+      "p95_ms": 5.985,
+      "max_ms": 6.403,
+      "implied_fps": 213.0
+    }
+  },
+  "benchmarks": {
+    "preprocessor_combos": [
+      {
+        "denoise": "none",
+        "threshold": "otsu",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 15.796
+      },
+      {
+        "denoise": "gaussian",
+        "threshold": "otsu",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.262
+      },
+      {
+        "denoise": "median",
+        "threshold": "otsu",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.082
+      },
+      {
+        "denoise": "bilateral",
+        "threshold": "otsu",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 10.243
+      },
+      {
+        "denoise": "none",
+        "threshold": "adaptive_gaussian",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.453
+      },
+      {
+        "denoise": "gaussian",
+        "threshold": "adaptive_gaussian",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.247
+      },
+      {
+        "denoise": "median",
+        "threshold": "adaptive_gaussian",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.887
+      },
+      {
+        "denoise": "bilateral",
+        "threshold": "adaptive_gaussian",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 10.185
+      },
+      {
+        "denoise": "none",
+        "threshold": "adaptive_mean",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 4.133
+      },
+      {
+        "denoise": "gaussian",
+        "threshold": "adaptive_mean",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 4.919
+      },
+      {
+        "denoise": "median",
+        "threshold": "adaptive_mean",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.332
+      },
+      {
+        "denoise": "bilateral",
+        "threshold": "adaptive_mean",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 9.674
+      },
+      {
+        "denoise": "none",
+        "threshold": "clahe_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.057
+      },
+      {
+        "denoise": "gaussian",
+        "threshold": "clahe_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 6.031
+      },
+      {
+        "denoise": "median",
+        "threshold": "clahe_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 10.599
+      },
+      {
+        "denoise": "bilateral",
+        "threshold": "clahe_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 12.465
+      },
+      {
+        "denoise": "none",
+        "threshold": "bg_norm_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 7.604
+      },
+      {
+        "denoise": "gaussian",
+        "threshold": "bg_norm_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 8.693
+      },
+      {
+        "denoise": "median",
+        "threshold": "bg_norm_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 10.627
+      },
+      {
+        "denoise": "bilateral",
+        "threshold": "bg_norm_adaptive",
+        "scale_factor": 0.5,
+        "blur_score": 1309.87,
+        "process_ms": 12.527
+      }
+    ],
+    "denoise_gaussian": [
+      {
+        "noise": "gaussian",
+        "filter": "none",
+        "psnr_db": 22.25,
+        "stroke_iou": 0.1536,
+        "avg_ms": 0.0
+      },
+      {
+        "noise": "gaussian",
+        "filter": "gaussian",
+        "psnr_db": 29.54,
+        "stroke_iou": 0.5259,
+        "avg_ms": 1.237
+      },
+      {
+        "noise": "gaussian",
+        "filter": "median",
+        "psnr_db": 28.42,
+        "stroke_iou": 0.5674,
+        "avg_ms": 5.175
+      },
+      {
+        "noise": "gaussian",
+        "filter": "bilateral",
+        "psnr_db": 30.14,
+        "stroke_iou": 0.4281,
+        "avg_ms": 17.307
+      }
+    ],
+    "denoise_salt_pepper": [
+      {
+        "noise": "salt_pepper",
+        "filter": "none",
+        "psnr_db": 22.21,
+        "stroke_iou": 0.7433,
+        "avg_ms": 0.0
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "gaussian",
+        "psnr_db": 29.4,
+        "stroke_iou": 0.4658,
+        "avg_ms": 0.711
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "median",
+        "psnr_db": 30.14,
+        "stroke_iou": 0.6918,
+        "avg_ms": 4.915
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "bilateral",
+        "psnr_db": 23.28,
+        "stroke_iou": 0.6378,
+        "avg_ms": 16.796
+      }
+    ],
+    "denoise_letter_impact": [
+      {
+        "noise": "gaussian",
+        "filter": "none",
+        "psnr_db": 22.59,
+        "denoise_ms": 0.002,
+        "grid_found": true,
+        "matched_cells": 100,
+        "total_cells": 100,
+        "letter_accuracy": 1.0,
+        "mean_confidence": 0.8607,
+        "weak_cells": 0
+      },
+      {
+        "noise": "gaussian",
+        "filter": "gaussian",
+        "psnr_db": 28.85,
+        "denoise_ms": 0.448,
+        "grid_found": true,
+        "matched_cells": 95,
+        "total_cells": 100,
+        "letter_accuracy": 0.95,
+        "mean_confidence": 0.7518,
+        "weak_cells": 0
+      },
+      {
+        "noise": "gaussian",
+        "filter": "median",
+        "psnr_db": 27.96,
+        "denoise_ms": 3.421,
+        "grid_found": true,
+        "matched_cells": 87,
+        "total_cells": 100,
+        "letter_accuracy": 0.87,
+        "mean_confidence": 0.6787,
+        "weak_cells": 15
+      },
+      {
+        "noise": "gaussian",
+        "filter": "bilateral",
+        "psnr_db": 31.24,
+        "denoise_ms": 12.435,
+        "grid_found": true,
+        "matched_cells": 100,
+        "total_cells": 100,
+        "letter_accuracy": 1.0,
+        "mean_confidence": 0.8567,
+        "weak_cells": 0
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "none",
+        "psnr_db": 21.79,
+        "denoise_ms": 0.001,
+        "grid_found": true,
+        "matched_cells": 100,
+        "total_cells": 100,
+        "letter_accuracy": 1.0,
+        "mean_confidence": 0.8428,
+        "weak_cells": 0
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "gaussian",
+        "psnr_db": 28.71,
+        "denoise_ms": 0.502,
+        "grid_found": true,
+        "matched_cells": 98,
+        "total_cells": 100,
+        "letter_accuracy": 0.98,
+        "mean_confidence": 0.7405,
+        "weak_cells": 1
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "median",
+        "psnr_db": 29.12,
+        "denoise_ms": 3.512,
+        "grid_found": true,
+        "matched_cells": 85,
+        "total_cells": 100,
+        "letter_accuracy": 0.85,
+        "mean_confidence": 0.6958,
+        "weak_cells": 10
+      },
+      {
+        "noise": "salt_pepper",
+        "filter": "bilateral",
+        "psnr_db": 22.43,
+        "denoise_ms": 12.112,
+        "grid_found": true,
+        "matched_cells": 100,
+        "total_cells": 100,
+        "letter_accuracy": 1.0,
+        "mean_confidence": 0.8362,
+        "weak_cells": 1
+      }
+    ],
+    "threshold_uneven_lighting": [
+      {
+        "threshold": "otsu",
+        "stroke_iou": 0.9854,
+        "avg_ms": 1.145
+      },
+      {
+        "threshold": "adaptive_gaussian",
+        "stroke_iou": 0.0736,
+        "avg_ms": 5.918
+      },
+      {
+        "threshold": "adaptive_mean",
+        "stroke_iou": 0.0948,
+        "avg_ms": 1.797
+      },
+      {
+        "threshold": "clahe_adaptive",
+        "stroke_iou": 0.1934,
+        "avg_ms": 8.242
+      },
+      {
+        "threshold": "bg_norm_adaptive",
+        "stroke_iou": 0.1445,
+        "avg_ms": 11.682
+      }
+    ],
+    "motion_blur_degradation": [
+      {
+        "kernel_size": 0,
+        "blur_score": 367.31,
+        "stroke_iou": 1.0
+      },
+      {
+        "kernel_size": 5,
+        "blur_score": 75.55,
+        "stroke_iou": 0.664
+      },
+      {
+        "kernel_size": 9,
+        "blur_score": 35.98,
+        "stroke_iou": 0.5347
+      },
+      {
+        "kernel_size": 15,
+        "blur_score": 18.42,
+        "stroke_iou": 0.2998
+      },
+      {
+        "kernel_size": 21,
+        "blur_score": 12.5,
+        "stroke_iou": 0.2594
+      }
+    ],
+    "latency_720p": {
+      "resolution": "1280x720",
+      "runs": 50,
+      "median_ms": 4.695,
+      "p95_ms": 5.985,
+      "max_ms": 6.403,
+      "implied_fps": 213.0
+    }
+  },
+  "summary": {
+    "total_tests": 10,
+    "passed_tests": 10,
+    "failed_tests": 0,
+    "all_passed": true
+  }
+}

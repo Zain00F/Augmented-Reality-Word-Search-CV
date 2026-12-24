@@ -1,0 +1,155 @@
+{
+  "task": "T5_evaluation_suite",
+  "timestamp": "2026-12-25T01:35:43",
+  "samples_dir": "D:\\VS Code\\copmutervision\\word_solver\\data\\t5_samples",
+  "summary": {
+    "total_cases": 13,
+    "passed_cases": 13,
+    "failed_cases": 0,
+    "pass_rate": 1.0,
+    "median_render_ms": 2.945,
+    "p95_render_ms": 4.857,
+    "max_reprojection_error_px": 0.0,
+    "all_passed": true
+  },
+  "temporal_pose_check": {
+    "raw_jitter_px": 3.84,
+    "smoothed_jitter_px": 2.021,
+    "damping_ratio": 0.5263,
+    "damped": true,
+    "jump_snap": true,
+    "lost_reset": true
+  },
+  "cases": [
+    {
+      "case": "01_upright_10x10",
+      "grid": "10x10",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 2.128,
+      "status": "OK"
+    },
+    {
+      "case": "02_tilted_persp_12x12",
+      "grid": "12x12",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 3.129,
+      "status": "OK"
+    },
+    {
+      "case": "03_rotated_90_8x8",
+      "grid": "8x8",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 2.676,
+      "status": "OK"
+    },
+    {
+      "case": "04_rotated_180_10x10",
+      "grid": "10x10",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 1.812,
+      "status": "OK"
+    },
+    {
+      "case": "05_nonsquare_9x14",
+      "grid": "9x14",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 6.073,
+      "status": "OK"
+    },
+    {
+      "case": "06_max_grid_16x16",
+      "grid": "16x16",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 2.98,
+      "status": "OK"
+    },
+    {
+      "case": "07_shadow_noise_12x12",
+      "grid": "12x12",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 2.425,
+      "status": "OK"
+    },
+    {
+      "case": "08_occ_mask_full_12x12",
+      "grid": "12x12",
+      "occ_mode": "full",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 1.705,
+      "status": "OK"
+    },
+    {
+      "case": "09_occ_mask_warped_10x10",
+      "grid": "10x10",
+      "occ_mode": "warped",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 2.945,
+      "status": "OK"
+    },
+    {
+      "case": "10_occ_hand_fallback",
+      "grid": "10x10",
+      "occ_mode": "fallback",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 4.857,
+      "status": "OK"
+    },
+    {
+      "case": "11_mirrored_10x10",
+      "grid": "10x10",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 3.714,
+      "status": "OK"
+    },
+    {
+      "case": "12_uncertain_words",
+      "grid": "10x10",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 3.658,
+      "status": "OK"
+    },
+    {
+      "case": "13_all_not_found_8x8",
+      "grid": "8x8",
+      "occ_mode": "none",
+      "reproj_px": 0.0,
+      "cache_hit": true,
+      "occ_leak_px": 0,
+      "render_ms": 1.18,
+      "status": "OK"
+    }
+  ]
+}

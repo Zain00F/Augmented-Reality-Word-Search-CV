@@ -1,0 +1,72 @@
+{
+  "task": "T5_ar_overlay_and_hud_unit_tests",
+  "timestamp": "2026-12-25T01:35:36",
+  "tests": {
+    "overlay_caching_skips_redraw": {
+      "passed": true,
+      "redraw_count_after_3_calls": 2,
+      "second_call_cache_hit": true
+    },
+    "inverse_homography_projection_accuracy": {
+      "passed": true,
+      "reprojection_error_px": 0.0,
+      "highlighted_pixels": 114324
+    },
+    "occlusion_mask_preserves_covered_pixels": {
+      "passed": true,
+      "leaked_pixels": 0
+    },
+    "nonskin_obstacle_ref_diff_cropping": {
+      "passed": true,
+      "crop_ratio": 1.0,
+      "occluded_ratio": 0.1723
+    },
+    "warm_desk_no_false_occlusion": {
+      "passed": true,
+      "false_occlusion_ratio": 0.0
+    },
+    "pose_smoothing_and_reset": {
+      "passed": true,
+      "damped_reproj_px": 2.849,
+      "after_reset_reproj_px": 0.0
+    },
+    "velocity_adaptive_pan_lag": {
+      "passed": true,
+      "pan_px_per_frame": 12.0,
+      "max_lag_px": 1.636,
+      "mean_lag_px": 1.543
+    },
+    "status_bar_multirow_wrapping_30_words": {
+      "passed": true,
+      "found_rows": [
+        11,
+        7
+      ],
+      "missing_rows": [
+        12
+      ],
+      "overflow_45_last_chip": "+18",
+      "normal_hud_ms": 2.614,
+      "debug_hud_ms": 3.652
+    },
+    "mirror_display_alignment": {
+      "passed": true,
+      "frame_width": 1280
+    },
+    "t5_render_latency_under_10ms_at_720p": {
+      "passed": true,
+      "resolution": "1280x720",
+      "runs": 50,
+      "median_ms": 4.158,
+      "p95_ms": 5.35,
+      "max_ms": 6.277,
+      "implied_fps": 240.5
+    }
+  },
+  "summary": {
+    "total_tests": 10,
+    "passed_tests": 10,
+    "failed_tests": 0,
+    "all_passed": true
+  }
+}
