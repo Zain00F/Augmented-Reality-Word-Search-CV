@@ -188,12 +188,12 @@ class Tracker:
             self.events.append("anchor")
 
         swapped_t2 = False
-        if hit:
+        if hit and motion < cfg.stable_motion_px:
             self._swap_suspect += 1
             st.swap_suspects += 1
             self.events.append(f"swap_suspect {self._swap_suspect}/{cfg.swap_confirm_frames}")
             swapped_t2 = self._swap_suspect >= cfg.swap_confirm_frames
-        elif anchored:
+        elif anchored or motion >= cfg.stable_motion_px:
             self._swap_suspect = 0
         if reanchored and self.stab.stable_grid is not None:
             self._verify_left = cfg.swap_confirm_frames      # verification readings (catches same-size swaps)
@@ -209,7 +209,7 @@ class Tracker:
             res = self.stab.update(letter_grid, packet.blur_score, motion)
             st.reads += int(res.used)
             grid_changed, swapped_stab = res.grid_changed, res.paper_swapped
-            if prev_state is S.TRACK:
+            if prev_state is S.TRACK and res.reason in ("ok", "swap", "swap_suspect"):
                 self._verify_left -= 1
 
         # 4) State machine.

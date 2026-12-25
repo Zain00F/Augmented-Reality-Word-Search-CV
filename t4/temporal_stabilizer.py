@@ -11,11 +11,11 @@ from common.models import LetterCandidate, LetterGrid
 
 _UNKNOWN = "?"
 # Module-level tuning constants (kept out of common/config.py on purpose).
-_MIN_VOTE_CONF = 0.30         # readings below this confidence abstain
+_MIN_VOTE_CONF = 0.25         # readings below this confidence abstain
 _MIN_COMPARABLE = 0.30        # min fraction of cells comparable before judging a swap
 _ORIENT_MIN_COVERAGE = 0.90   # a frame must be this readable to change the orientation
-_READY_MIN_COVERAGE = 0.90    # min fraction of decided cells to call the grid ready
-
+_READY_MIN_COVERAGE = 0.85    # min fraction of decided cells to call the grid ready
+_MAX_FLIP_RATIO = 0.02        # ignore <=2% flickering cells when counting stability
 
 @dataclass(slots=True)
 class StabilizerResult:
@@ -169,9 +169,29 @@ class TemporalStabilizer:
         return self._result(True, grid_changed=grid_changed, swapped=swapped,
                             reason="swap" if swapped else "ok")
 
-    def _vote(self) -> bool:
-        """Confidence-weighted vote per cell. Returns True if any decided letter changed."""
-        changed, need = False, self.cfg.vote_min_frames
+    def _add(self, frame: _Frame, swapped: bool) -> StabilizerResult:
+        self._window.append(frame)
+        changed_cells = self._vote()
+        stable_step = (changed_cells / self._letters.size) <= _MAX_FLIP_RATIO
+        self._unchanged = (self._unchanged + 1) if stable_step else 0
+        coverage = float((self._letters != _UNKNOWN).mean())
+        self._ready = (
+            len(self._window) >= self.cfg.vote_min_frames
+            and self._unchanged >= self.cfg.vote_window
+            and coverage >= _READY_MIN_COVERAGE
+        )
+        grid_changed = False
+        if self._ready and (self._published_letters is None
+                            or not np.array_equal(self._letters, self._published_letters)):
+            self._published = self._build_grid()
+            self._published_letters = self._letters.copy()
+            grid_changed = True
+        return self._result(True, grid_changed=grid_changed, swapped=swapped,
+                            reason="swap" if swapped else "ok")
+
+    def _vote(self) -> int:
+        """Confidence-weighted vote per cell. Returns number of decided letters that changed."""
+        changed, need = 0, self.cfg.vote_min_frames
         rows, cols = self._shape
         for r in range(rows):
             for c in range(cols):
@@ -190,7 +210,7 @@ class TemporalStabilizer:
                     continue
                 if best != cur:
                     self._letters[r, c] = best
-                    changed = True
+                    changed += 1
                 self._conf[r, c] = score[best] / count[best]
         return changed
 

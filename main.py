@@ -151,6 +151,7 @@ def main(argv: list[str] | None = None) -> None:
     toast, toast_until = "", 0.0
 
     word_results: list[WordResult] = [WordResult(w, False) for w in words]
+    last_sheet_letters: np.ndarray | None = None
     last_rendered: np.ndarray | None = None
     last_packet: FramePacket | None = None
     last_tracking = TrackingResult(state=TrackerState.SEARCH)
@@ -169,6 +170,7 @@ def main(argv: list[str] | None = None) -> None:
         last_tracking = TrackingResult(state=TrackerState.SEARCH)
         last_lk_pts = None
         last_grid_shape = None
+        last_sheet_letters = None
 
     with CycleLogger(log_path=args.log_file, enabled=not args.no_log, verbose=args.verbose_log) as logger, Video(source=args.source, cfg=video_cfg) as src, ReadScheduler(
         lambda rg: analyze(rg, words, tolerant=True, matcher=matcher, search_results=False),
@@ -276,6 +278,16 @@ def main(argv: list[str] | None = None) -> None:
                         timings.t3_status = reader.status
                         if not tracking.is_stable or not tracking.is_sharp or tracking.state in (TrackerState.SEARCH, TrackerState.LOST):
                             reader.invalidate()
+
+                        for ev in tracker.events:
+                            if "swap" in ev or "reanchor" in ev:
+                                logger.log_event(ev)
+                        if tracking.paper_swapped:
+                            toast = "Paper Swapped!"
+                            toast_until = time.perf_counter() + 2.0
+                            logger.log_event("PAPER_SWAPPED -> resetting words")
+
+                        words_updated = False
                         if tracking.state in (TrackerState.LOST, TrackerState.SEARCH):
                             word_results = [WordResult(w, False) for w in words]
                             grid_shape = None
@@ -283,9 +295,40 @@ def main(argv: list[str] | None = None) -> None:
                             if tracking.letters is None:
                                 word_results = [WordResult(w, False) for w in words]
                             elif tracking.grid_changed:
+                                # كشف التبديل الحقيقي حتى لو مرّ عبر LOST -> SEARCH
+                                cur_letters = np.asarray(tracking.letters.letters, dtype="<U1")
+                                if last_sheet_letters is not None:
+                                    diffs = [
+                                        float((np.rot90(cur_letters, r) != last_sheet_letters).mean())
+                                        for r in range(4)
+                                        if np.rot90(cur_letters, r).shape == last_sheet_letters.shape
+                                    ]
+                                    diff = min(diffs) if diffs else 1.0
+                                    if diff >= TRACKING_CFG.swap_cell_diff_ratio:
+                                        toast = "Paper Swapped!"
+                                        toast_until = time.perf_counter() + 2.0
+                                        logger.log_event(f"PAPER_SWAPPED (diff={diff:.0%}) -> new sheet")
+                                        word_results = [WordResult(w, False) for w in words]
+                                last_sheet_letters = cur_letters.copy()
+
                                 t0 = time.perf_counter()
-                                word_results = search_stabilized_grid(tracking.letters, words)
+                                new_results = search_stabilized_grid(tracking.letters, words)
                                 timings.t3_ms += (time.perf_counter() - t0) * 1000.0
+
+                                # دمج الكلمات كلمة بكلمة على نفس الورقة
+                                old_map = {r.word: r for r in word_results}
+                                merged: list[WordResult] = []
+                                for nr in new_results:
+                                    old_r = old_map.get(nr.word)
+                                    if nr.found and (old_r is None or not old_r.found or old_r.uncertain):
+                                        merged.append(nr)
+                                    elif old_r is not None and old_r.found:
+                                        merged.append(old_r)
+                                    else:
+                                        merged.append(nr)
+                                if merged != word_results:
+                                    word_results = merged
+                                    words_updated = True
                             grid_shape = tracker.grid_shape
 
                         lk_pts = _get_lk_points_full(tracker) if debug_mode else None
@@ -344,7 +387,7 @@ def main(argv: list[str] | None = None) -> None:
                         t2_ran=grid is not None,
                         worker_ms=reader.completed_ms if not src.is_single_image else None,
                         worker_state=reader.status if not src.is_single_image else "image",
-                        grid_changed=(src.is_single_image and letter_grid is not None) or tracking.grid_changed,
+                        grid_changed=(src.is_single_image and letter_grid is not None) or words_updated,
                     )
                     cv.imshow(window_name, view)
 

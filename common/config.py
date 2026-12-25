@@ -214,7 +214,7 @@ class TrackingConfig:
     stable_frames_required: int = 5
     lock_timeout_frames: int = 60
     read_timeout_frames: int = 150         # READ without settled letters -> LOST -> SEARCH
-    vote_window: int = 4
+    vote_window: int = 3
     vote_min_frames: int = 2
     swap_cell_diff_ratio: float = 0.40     # fraction of differing cells that signals a new sheet
     swap_confirm_frames: int = 3
@@ -329,7 +329,7 @@ ALIGN_MIN_VALID_FRACTION = 0.40
 # ---------------------------------------------------------------------------
 
 # One word per line. Put the words printed under the puzzle here.
-WORDS_PATH = BASE_DIR / "data" / "words2.txt"
+WORDS_PATH = BASE_DIR / "data" / "words5.txt"
 
 # main.py reads the grid once, keeps the result, and reads again every N frames.
 T3_REREAD_EVERY_FRAMES = 15
