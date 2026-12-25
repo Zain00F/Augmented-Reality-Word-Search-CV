@@ -202,16 +202,18 @@ def _draw_debug_grid_mesh(
         return
     tl, tr, br, bl = pts[0], pts[1], pts[2], pts[3]
     mesh_color = (90, 145, 90)
+    src = np.array([[0, 0], [cols, 0], [cols, rows], [0, rows]], dtype=np.float32)
+    H = cv.getPerspectiveTransform(src, pts)
+    grid_pts = []
     for r in range(1, rows):
-        t = r / float(rows)
-        p0 = tl * (1.0 - t) + bl * t
-        p1 = tr * (1.0 - t) + br * t
-        cv.line(img, tuple(np.round(p0).astype(int)), tuple(np.round(p1).astype(int)), mesh_color, 1, cv.LINE_8)
+        grid_pts.extend([[0, r], [cols, r]])
     for c in range(1, cols):
-        t = c / float(cols)
-        p0 = tl * (1.0 - t) + tr * t
-        p1 = bl * (1.0 - t) + br * t
-        cv.line(img, tuple(np.round(p0).astype(int)), tuple(np.round(p1).astype(int)), mesh_color, 1, cv.LINE_8)
+        grid_pts.extend([[c, 0], [c, rows]])
+    if grid_pts:
+        proj = cv.perspectiveTransform(np.array(grid_pts, dtype=np.float32).reshape(-1, 1, 2), H).reshape(-1, 2)
+        for i in range(0, len(proj), 2):
+            p0, p1 = proj[i], proj[i + 1]
+            cv.line(img, tuple(np.round(p0).astype(int)), tuple(np.round(p1).astype(int)), mesh_color, 1, cv.LINE_8)
 
     # Top-left R×C badge
     badge = f"T2 {rows}x{cols}"
@@ -225,8 +227,6 @@ def _draw_debug_grid_mesh(
     mat = getattr(letters_obj, "letters", None) if letters_obj is not None else None
     conf = getattr(letters_obj, "confidence", None) if letters_obj is not None else None
     if mat is not None and conf is not None and len(mat) == rows and len(mat[0]) == cols:
-        src = np.array([[0, 0], [cols, 0], [cols, rows], [0, rows]], dtype=np.float32)
-        H = cv.getPerspectiveTransform(src, pts)
         weak_pts = []
         weak_lbls = []
         for r in range(rows):

@@ -19,13 +19,11 @@ def assign_word_colors(
     word_results: Sequence[WordResult],
     palette: Sequence[tuple[int, int, int]] = AR_CFG.palette_bgr,
 ) -> dict[str, tuple[int, int, int]]:
-    colors: dict[str, tuple[int, int, int]] = {}
-    idx = 0
-    for w in word_results:
-        if w.found and w.word not in colors:
-            colors[w.word] = palette[idx % len(palette)]
-            idx += 1
-    return colors
+    return {
+        w.word: palette[i % len(palette)]
+        for i, w in enumerate(word_results)
+        if w.found
+    }
 
 
 class PoseSmoother:
