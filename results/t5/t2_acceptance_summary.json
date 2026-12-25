@@ -1,0 +1,160 @@
+{
+ "generated_unix": 1798199603,
+ "environment": {
+  "python": "3.13.12",
+  "opencv": "4.10.0",
+  "numpy": "2.3.5",
+  "opencv_threads": 8
+ },
+ "datasets": {
+  "t2_samples": 41,
+  "t2_rejection": 29,
+  "positives": 35,
+  "negatives_or_out_of_spec": 33,
+  "real_photos": 28
+ },
+ "totals": {
+  "TP": 35,
+  "TN": 33,
+  "FP": 0,
+  "FN": 0,
+  "WRONG_SIZE": 0
+ },
+ "tolerances_proposed": {
+  "homography_roundtrip_max_px": 0.001,
+  "corner_error_max_pct_cell": 25.0,
+  "cell_period_ratio_xy": [
+   0.97,
+   1.03
+  ],
+  "cell_center_error_pct_cell": 50.0,
+  "rotation_warp_mean_abs_diff_255": 3.0
+ },
+ "config_constants": {
+  "MIN_CONTOUR_AREA_RATIO": 0.005,
+  "POLYGON_APPROX_EPSILON": 0.02,
+  "MIN_PERIODICITY_STRENGTH": 0.5,
+  "CELL_INK_MIN_FRACTION": 0.02,
+  "MIN_CELLS_WITH_INK": 0.65,
+  "HULL_MIN_SIDE_EDGE_CONSISTENCY": 0.2,
+  "WARP_CELL_PX": 48,
+  "GRID_MIN_ROWS": 8,
+  "GRID_MAX_ROWS": 16
+ },
+ "acceptance_table": [
+  {
+   "part": "Grid Detection",
+   "test": "grid with outer frame/border",
+   "criterion": "pick grid frame, not outer border",
+   "measured": "4/4 outer_box scenes OK",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Candidate Filtering",
+   "test": "extra quads",
+   "criterion": "pick the candidate with a regular grid",
+   "measured": "23 images with >1 candidates selected correctly; wrong-size accepted=0",
+   "pass": true,
+   "note": "Pending case: inner grid + fake outer grid (example_7)"
+  },
+  {
+   "part": "Corner Ordering",
+   "test": "page rotation",
+   "criterion": "no swapped corners or flipped warp",
+   "measured": "order unit tests failed=0/216; rotations matched=9/9",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Sub-pixel",
+   "test": "before/after",
+   "criterion": "better or same, no drift",
+   "measured": "thick frame exact GT: raw 1.46px -> refined 0.37px; synthetic thin-line GT (centre): raw 1.91 -> refined 1.65px",
+   "pass": true,
+   "note": "On thin lines, ground truth is the line center and refinement settles on its inner edge"
+  },
+  {
+   "part": "Perspective Warp",
+   "test": "tilted view",
+   "criterion": "cell x/y ratio between 0.97 and 1.03",
+   "measured": "ratio min=0.988 max=1.024 over 35 grids",
+   "pass": true,
+   "note": "Image-cropped samples can leave this range (synth_10)"
+  },
+  {
+   "part": "Homography",
+   "test": "round trip",
+   "criterion": "max error < 0.001 px",
+   "measured": "max over all grids = 7.19e-13px",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Dimension Detection",
+   "test": "sizes 8-16",
+   "criterion": "detect real rows/cols without hardcoding",
+   "measured": "35/35 correct (images with known true size)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Cell Map",
+   "test": "cell count",
+   "criterion": "count = rows*cols",
+   "measured": "81/81 sizes (8..16 x 8..16) OK; real/synthetic results OK=35/35",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Cell Centers",
+   "test": "center projection",
+   "criterion": "every center inside its cell",
+   "measured": "11/11 synthetic grids with all centers in the correct cell",
+   "pass": true,
+   "note": "Synthetic only (center ground truth comes from the generator)"
+  },
+  {
+   "part": "Neighbor Map",
+   "test": "interior/edge/corner",
+   "criterion": "8/5/3",
+   "measured": "35/35 detected grids OK; 81/81 sizes OK",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Rejection",
+   "test": "text page/blank surface/...",
+   "criterion": "found=False with no fake grid",
+   "measured": "33/33 rejected",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "part": "Integration",
+   "test": "T3 and T5",
+   "criterion": "same fields, no re-parsing",
+   "measured": "fields complete in 35/35 found results",
+   "pass": true,
+   "note": "Manual check for real T3/T5 reads with 10_integration images"
+  }
+ ],
+ "known_failures": [
+  {
+   "image": "rej_pos_29_occluded_12x12.png",
+   "category": "occluded_info",
+   "case_type": "occluded",
+   "outcome": "info_missed",
+   "reason": "a side of the outline has no consistent edge (partly occluded or not a frame)",
+   "notes": ""
+  },
+  {
+   "image": "rej_pos_30_occluded_10x10.png",
+   "category": "occluded_info",
+   "case_type": "occluded",
+   "outcome": "info_missed",
+   "reason": "a side of the outline has no consistent edge (partly occluded or not a frame)",
+   "notes": ""
+  }
+ ]
+}

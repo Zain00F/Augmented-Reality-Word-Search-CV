@@ -1,0 +1,5098 @@
+{
+ "example_0.png": [
+  {
+   "area_det_px2": 67051.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.778,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     158.0,
+     25.0
+    ],
+    [
+     412.0,
+     21.0
+    ],
+    [
+     418.0,
+     279.0
+    ],
+    [
+     154.0,
+     281.0
+    ]
+   ]
+  }
+ ],
+ "example_1.png": [
+  {
+   "area_det_px2": 288835.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.871,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     52.0,
+     128.0
+    ],
+    [
+     589.0,
+     130.0
+    ],
+    [
+     587.0,
+     666.0
+    ],
+    [
+     50.0,
+     664.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 299213.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.873,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     46.0,
+     123.0
+    ],
+    [
+     593.0,
+     123.0
+    ],
+    [
+     592.0,
+     671.0
+    ],
+    [
+     46.0,
+     670.0
+    ]
+   ]
+  }
+ ],
+ "example_10.png": [
+  {
+   "area_det_px2": 4536.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     152.0,
+     410.0
+    ],
+    [
+     312.0,
+     260.0
+    ],
+    [
+     361.0,
+     293.0
+    ],
+    [
+     211.0,
+     400.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 4693.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     317.0,
+     256.0
+    ],
+    [
+     361.0,
+     214.0
+    ],
+    [
+     479.0,
+     296.0
+    ],
+    [
+     445.0,
+     338.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3411.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     267.0,
+     223.0
+    ],
+    [
+     310.0,
+     182.0
+    ],
+    [
+     357.0,
+     212.0
+    ],
+    [
+     314.0,
+     255.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 7796.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     151.0,
+     154.0
+    ],
+    [
+     200.0,
+     114.0
+    ],
+    [
+     308.0,
+     181.0
+    ],
+    [
+     262.0,
+     224.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 6433.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     112.0,
+     109.0
+    ],
+    [
+     134.0,
+     110.0
+    ],
+    [
+     259.0,
+     225.0
+    ],
+    [
+     160.0,
+     318.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 4040.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     349.0,
+     145.0
+    ],
+    [
+     406.0,
+     93.0
+    ],
+    [
+     447.0,
+     126.0
+    ],
+    [
+     358.0,
+     211.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 98726.0,
+   "est_rows": 14,
+   "est_cols": 15,
+   "strength": 0.401,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.40 < 0.5, about 14x15)",
+   "corners_det": [
+    [
+     107.0,
+     108.0
+    ],
+    [
+     445.0,
+     81.0
+    ],
+    [
+     544.0,
+     340.0
+    ],
+    [
+     121.0,
+     420.0
+    ]
+   ]
+  }
+ ],
+ "example_11.png": [
+  {
+   "area_det_px2": 70458.0,
+   "est_rows": 11,
+   "est_cols": 12,
+   "strength": 0.86,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     140.0,
+     153.0
+    ],
+    [
+     393.0,
+     87.0
+    ],
+    [
+     523.0,
+     286.0
+    ],
+    [
+     221.0,
+     394.0
+    ]
+   ]
+  }
+ ],
+ "example_2.png": [
+  {
+   "area_det_px2": 54491.5,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.901,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     225.0,
+     69.0
+    ],
+    [
+     444.0,
+     103.0
+    ],
+    [
+     418.0,
+     337.0
+    ],
+    [
+     181.0,
+     298.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 57124.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.899,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     223.0,
+     66.0
+    ],
+    [
+     447.0,
+     100.0
+    ],
+    [
+     421.0,
+     340.0
+    ],
+    [
+     178.0,
+     301.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 116048.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     212.0,
+     13.0
+    ],
+    [
+     473.0,
+     53.0
+    ],
+    [
+     431.0,
+     463.0
+    ],
+    [
+     132.0,
+     413.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 121561.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     211.0,
+     11.0
+    ],
+    [
+     476.0,
+     56.0
+    ],
+    [
+     430.0,
+     466.0
+    ],
+    [
+     132.0,
+     416.0
+    ]
+   ]
+  }
+ ],
+ "example_4.png": [
+  {
+   "area_det_px2": 97503.5,
+   "est_rows": 16,
+   "est_cols": 15,
+   "strength": 0.784,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     119.0,
+     83.0
+    ],
+    [
+     440.0,
+     76.0
+    ],
+    [
+     603.0,
+     343.0
+    ],
+    [
+     149.0,
+     439.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 5397.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     85.0,
+     55.0
+    ],
+    [
+     448.0,
+     50.0
+    ],
+    [
+     639.0,
+     343.0
+    ],
+    [
+     93.0,
+     479.0
+    ]
+   ]
+  }
+ ],
+ "example_5.png": [
+  {
+   "area_det_px2": 134771.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.868,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     110.0,
+     48.0
+    ],
+    [
+     455.0,
+     107.0
+    ],
+    [
+     444.0,
+     447.0
+    ],
+    [
+     35.0,
+     407.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 139667.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.868,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     108.0,
+     44.0
+    ],
+    [
+     458.0,
+     104.0
+    ],
+    [
+     448.0,
+     451.0
+    ],
+    [
+     31.0,
+     412.0
+    ]
+   ]
+  }
+ ],
+ "example_6.png": [
+  {
+   "area_det_px2": 125622.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.871,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     23.0,
+     171.0
+    ],
+    [
+     344.0,
+     78.0
+    ],
+    [
+     519.0,
+     356.0
+    ],
+    [
+     179.0,
+     521.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 130566.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.874,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     19.0,
+     168.0
+    ],
+    [
+     345.0,
+     74.0
+    ],
+    [
+     523.0,
+     359.0
+    ],
+    [
+     178.0,
+     527.0
+    ]
+   ]
+  }
+ ],
+ "example_7.png": [
+  {
+   "area_det_px2": 115317.5,
+   "est_rows": 13,
+   "est_cols": 14,
+   "strength": 0.781,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     149.0,
+     21.0
+    ],
+    [
+     467.0,
+     21.0
+    ],
+    [
+     511.0,
+     337.0
+    ],
+    [
+     110.0,
+     343.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 53544.39725285268,
+   "est_rows": 9,
+   "est_cols": 10,
+   "strength": 0.812,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     194.6999969482422,
+     64.69999694824219
+    ],
+    [
+     424.20001220703125,
+     64.5
+    ],
+    [
+     445.6000061035156,
+     277.6000061035156
+    ],
+    [
+     175.10000610351562,
+     279.8999938964844
+    ]
+   ]
+  }
+ ],
+ "example_8.png": [
+  {
+   "area_det_px2": 53899.0,
+   "est_rows": 9,
+   "est_cols": 10,
+   "strength": 0.856,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     194.0,
+     65.0
+    ],
+    [
+     424.0,
+     64.0
+    ],
+    [
+     446.0,
+     277.0
+    ],
+    [
+     177.0,
+     281.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 56246.0,
+   "est_rows": 9,
+   "est_cols": 10,
+   "strength": 0.86,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     191.0,
+     63.0
+    ],
+    [
+     427.0,
+     62.0
+    ],
+    [
+     449.0,
+     280.0
+    ],
+    [
+     173.0,
+     283.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 111774.0,
+   "est_rows": 13,
+   "est_cols": 14,
+   "strength": 0.164,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.16 < 0.5, about 13x14)",
+   "corners_det": [
+    [
+     151.0,
+     24.0
+    ],
+    [
+     464.0,
+     23.0
+    ],
+    [
+     508.0,
+     335.0
+    ],
+    [
+     113.0,
+     340.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 115375.0,
+   "est_rows": 13,
+   "est_cols": 14,
+   "strength": 0.179,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.18 < 0.5, about 13x14)",
+   "corners_det": [
+    [
+     149.0,
+     21.0
+    ],
+    [
+     467.0,
+     21.0
+    ],
+    [
+     511.0,
+     337.0
+    ],
+    [
+     109.0,
+     343.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 53552.94499394158,
+   "est_rows": 9,
+   "est_cols": 10,
+   "strength": 0.854,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     194.60000610351562,
+     64.5999984741211
+    ],
+    [
+     424.20001220703125,
+     64.5
+    ],
+    [
+     445.6000061035156,
+     277.6000061035156
+    ],
+    [
+     175.10000610351562,
+     279.8999938964844
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 53533.75004615693,
+   "est_rows": 9,
+   "est_cols": 10,
+   "strength": 0.855,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     194.60000610351562,
+     64.80000305175781
+    ],
+    [
+     424.20001220703125,
+     64.5
+    ],
+    [
+     445.6000061035156,
+     277.6000061035156
+    ],
+    [
+     175.10000610351562,
+     279.8999938964844
+    ]
+   ]
+  }
+ ],
+ "example_9.png": [
+  {
+   "area_det_px2": 215747.5,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.451,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.45 < 0.5, about 12x12)",
+   "corners_det": [
+    [
+     59.0,
+     116.0
+    ],
+    [
+     499.0,
+     64.0
+    ],
+    [
+     602.0,
+     502.0
+    ],
+    [
+     110.0,
+     581.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 54307.64744037576,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.771,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     156.6999969482422,
+     250.39999389648438
+    ],
+    [
+     384.70001220703125,
+     217.5
+    ],
+    [
+     428.0,
+     440.8999938964844
+    ],
+    [
+     186.8000030517578,
+     478.79998779296875
+    ]
+   ]
+  }
+ ],
+ "image_0.png": [
+  {
+   "area_det_px2": 117641.5,
+   "est_rows": 14,
+   "est_cols": 14,
+   "strength": 0.888,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     296.0,
+     3.0
+    ],
+    [
+     636.0,
+     4.0
+    ],
+    [
+     635.0,
+     348.0
+    ],
+    [
+     295.0,
+     346.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 121790.5,
+   "est_rows": 14,
+   "est_cols": 14,
+   "strength": 0.886,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     293.0,
+     0.0
+    ],
+    [
+     639.0,
+     3.0
+    ],
+    [
+     638.0,
+     351.0
+    ],
+    [
+     292.0,
+     351.0
+    ]
+   ]
+  }
+ ],
+ "image_1.png": [
+  {
+   "area_det_px2": 1491.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     159.0,
+     282.0
+    ],
+    [
+     185.0,
+     284.0
+    ],
+    [
+     181.0,
+     339.0
+    ],
+    [
+     154.0,
+     338.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 1392.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     161.0,
+     226.0
+    ],
+    [
+     187.0,
+     228.0
+    ],
+    [
+     183.0,
+     281.0
+    ],
+    [
+     158.0,
+     280.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 1187.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     323.0,
+     45.0
+    ],
+    [
+     372.0,
+     46.0
+    ],
+    [
+     369.0,
+     70.0
+    ],
+    [
+     322.0,
+     68.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 1228.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     374.0,
+     44.0
+    ],
+    [
+     424.0,
+     44.0
+    ],
+    [
+     422.0,
+     68.0
+    ],
+    [
+     373.0,
+     68.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 4175.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     169.0,
+     42.0
+    ],
+    [
+     321.0,
+     47.0
+    ],
+    [
+     319.0,
+     70.0
+    ],
+    [
+     165.0,
+     92.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 87599.5,
+   "est_rows": 11,
+   "est_cols": 11,
+   "strength": 0.83,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     163.0,
+     41.0
+    ],
+    [
+     453.0,
+     38.0
+    ],
+    [
+     463.0,
+     340.0
+    ],
+    [
+     151.0,
+     343.0
+    ]
+   ]
+  }
+ ],
+ "neg_00_text_page.png": [],
+ "neg_01_text_page.png": [],
+ "neg_02_text_page.png": [],
+ "neg_03_text_page.png": [],
+ "neg_04_blank_surface.png": [],
+ "neg_05_blank_surface.png": [],
+ "neg_06_blank_surface.png": [],
+ "neg_07_blank_surface.png": [],
+ "neg_08_ruled_lines.png": [],
+ "neg_09_ruled_lines.png": [],
+ "neg_10_ruled_lines.png": [],
+ "neg_11_ruled_lines.png": [],
+ "neg_12_random_lines.png": [
+  {
+   "area_det_px2": 3831.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     113.0,
+     549.0
+    ],
+    [
+     143.0,
+     532.0
+    ],
+    [
+     204.0,
+     599.0
+    ],
+    [
+     114.0,
+     600.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 17442.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     145.0,
+     531.0
+    ],
+    [
+     339.0,
+     404.0
+    ],
+    [
+     279.0,
+     599.0
+    ],
+    [
+     207.0,
+     600.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 39155.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     365.0,
+     338.0
+    ],
+    [
+     470.0,
+     351.0
+    ],
+    [
+     504.0,
+     600.0
+    ],
+    [
+     296.0,
+     599.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2660.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     374.0,
+     299.0
+    ],
+    [
+     466.0,
+     334.0
+    ],
+    [
+     469.0,
+     348.0
+    ],
+    [
+     367.0,
+     338.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 4550.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     262.0,
+     254.0
+    ],
+    [
+     370.0,
+     295.0
+    ],
+    [
+     363.0,
+     334.0
+    ],
+    [
+     304.0,
+     330.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 15369.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     113.0,
+     193.0
+    ],
+    [
+     256.0,
+     249.0
+    ],
+    [
+     299.0,
+     329.0
+    ],
+    [
+     115.0,
+     309.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 71710.5,
+   "est_rows": 17,
+   "est_cols": 10,
+   "strength": 0.061,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.06 < 0.5, about 17x10)",
+   "corners_det": [
+    [
+     113.0,
+     83.0
+    ],
+    [
+     504.0,
+     81.0
+    ],
+    [
+     505.0,
+     346.0
+    ],
+    [
+     115.0,
+     190.0
+    ]
+   ]
+  }
+ ],
+ "neg_13_random_lines.png": [
+  {
+   "area_det_px2": 5718.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     139.0,
+     660.0
+    ],
+    [
+     217.0,
+     585.0
+    ],
+    [
+     322.0,
+     585.0
+    ],
+    [
+     335.0,
+     596.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2579.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     482.0,
+     479.0
+    ],
+    [
+     544.0,
+     422.0
+    ],
+    [
+     544.0,
+     449.0
+    ],
+    [
+     516.0,
+     519.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3625.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     325.0,
+     373.0
+    ],
+    [
+     368.0,
+     369.0
+    ],
+    [
+     366.0,
+     439.0
+    ],
+    [
+     326.0,
+     477.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3133.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     327.0,
+     294.0
+    ],
+    [
+     374.0,
+     305.0
+    ],
+    [
+     368.0,
+     366.0
+    ],
+    [
+     325.0,
+     367.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2974.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     178.0,
+     293.0
+    ],
+    [
+     271.0,
+     313.0
+    ],
+    [
+     242.0,
+     347.0
+    ],
+    [
+     188.0,
+     333.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 5232.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     292.0,
+     287.0
+    ],
+    [
+     325.0,
+     294.0
+    ],
+    [
+     323.0,
+     369.0
+    ],
+    [
+     226.0,
+     375.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 18341.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     382.0,
+     224.0
+    ],
+    [
+     545.0,
+     132.0
+    ],
+    [
+     544.0,
+     321.0
+    ],
+    [
+     377.0,
+     256.0
+    ]
+   ]
+  }
+ ],
+ "neg_14_random_lines.png": [
+  {
+   "area_det_px2": 4449.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     290.0,
+     522.0
+    ],
+    [
+     360.0,
+     537.0
+    ],
+    [
+     343.0,
+     568.0
+    ],
+    [
+     246.0,
+     604.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 9843.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     373.0,
+     368.0
+    ],
+    [
+     417.0,
+     439.0
+    ],
+    [
+     362.0,
+     534.0
+    ],
+    [
+     294.0,
+     519.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 4738.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     319.0,
+     285.0
+    ],
+    [
+     372.0,
+     366.0
+    ],
+    [
+     336.0,
+     433.0
+    ],
+    [
+     307.0,
+     347.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3492.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     275.0,
+     255.0
+    ],
+    [
+     297.0,
+     323.0
+    ],
+    [
+     267.0,
+     380.0
+    ],
+    [
+     238.0,
+     330.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3295.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     202.0,
+     267.0
+    ],
+    [
+     267.0,
+     229.0
+    ],
+    [
+     274.0,
+     252.0
+    ],
+    [
+     236.0,
+     326.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2372.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     330.0,
+     143.0
+    ],
+    [
+     388.0,
+     141.0
+    ],
+    [
+     376.0,
+     162.0
+    ],
+    [
+     299.0,
+     205.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 52712.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     70.0,
+     79.0
+    ],
+    [
+     492.0,
+     82.0
+    ],
+    [
+     492.0,
+     194.0
+    ],
+    [
+     67.0,
+     438.0
+    ]
+   ]
+  }
+ ],
+ "neg_15_random_lines.png": [
+  {
+   "area_det_px2": 7068.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     120.0,
+     463.0
+    ],
+    [
+     206.0,
+     441.0
+    ],
+    [
+     274.0,
+     561.0
+    ],
+    [
+     128.0,
+     572.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 14100.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     316.0,
+     571.0
+    ],
+    [
+     402.0,
+     495.0
+    ],
+    [
+     521.0,
+     433.0
+    ],
+    [
+     519.0,
+     572.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 40697.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     121.0,
+     134.0
+    ],
+    [
+     329.0,
+     236.0
+    ],
+    [
+     222.0,
+     417.0
+    ],
+    [
+     122.0,
+     459.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 20477.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     120.0,
+     83.0
+    ],
+    [
+     373.0,
+     82.0
+    ],
+    [
+     383.0,
+     147.0
+    ],
+    [
+     335.0,
+     224.0
+    ]
+   ]
+  }
+ ],
+ "synth_00_8x8.png": [
+  {
+   "area_det_px2": 106771.5,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.794,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     123.0,
+     192.0
+    ],
+    [
+     466.0,
+     134.0
+    ],
+    [
+     478.0,
+     437.0
+    ],
+    [
+     147.0,
+     512.0
+    ]
+   ]
+  }
+ ],
+ "synth_01_10x10.png": [
+  {
+   "area_det_px2": 108562.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.827,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     45.0,
+     270.0
+    ],
+    [
+     445.0,
+     139.0
+    ],
+    [
+     604.0,
+     385.0
+    ],
+    [
+     252.0,
+     485.0
+    ]
+   ]
+  }
+ ],
+ "synth_02_12x12.png": [
+  {
+   "area_det_px2": 154087.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.903,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     127.0,
+     188.0
+    ],
+    [
+     492.0,
+     94.0
+    ],
+    [
+     580.0,
+     507.0
+    ],
+    [
+     230.0,
+     586.0
+    ]
+   ]
+  }
+ ],
+ "synth_03_14x14.png": [
+  {
+   "area_det_px2": 161861.5,
+   "est_rows": 14,
+   "est_cols": 14,
+   "strength": 0.845,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     141.0,
+     121.0
+    ],
+    [
+     618.0,
+     113.0
+    ],
+    [
+     494.0,
+     486.0
+    ],
+    [
+     24.0,
+     410.0
+    ]
+   ]
+  }
+ ],
+ "synth_04_16x16.png": [
+  {
+   "area_det_px2": 169452.0,
+   "est_rows": 16,
+   "est_cols": 16,
+   "strength": 0.902,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     152.0,
+     104.0
+    ],
+    [
+     593.0,
+     131.0
+    ],
+    [
+     505.0,
+     505.0
+    ],
+    [
+     60.0,
+     482.0
+    ]
+   ]
+  }
+ ],
+ "synth_05_8x12.png": [
+  {
+   "area_det_px2": 94981.5,
+   "est_rows": 8,
+   "est_cols": 12,
+   "strength": 0.839,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     151.0,
+     142.0
+    ],
+    [
+     514.0,
+     170.0
+    ],
+    [
+     510.0,
+     429.0
+    ],
+    [
+     105.0,
+     368.0
+    ]
+   ]
+  }
+ ],
+ "synth_06_12x8.png": [
+  {
+   "area_det_px2": 2641.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     116.0,
+     456.0
+    ],
+    [
+     175.0,
+     430.0
+    ],
+    [
+     194.0,
+     466.0
+    ],
+    [
+     138.0,
+     492.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2875.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     91.0,
+     413.0
+    ],
+    [
+     152.0,
+     389.0
+    ],
+    [
+     173.0,
+     426.0
+    ],
+    [
+     114.0,
+     452.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3141.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     65.0,
+     368.0
+    ],
+    [
+     128.0,
+     345.0
+    ],
+    [
+     150.0,
+     386.0
+    ],
+    [
+     89.0,
+     410.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2762.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     133.0,
+     344.0
+    ],
+    [
+     191.0,
+     322.0
+    ],
+    [
+     211.0,
+     361.0
+    ],
+    [
+     155.0,
+     384.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3439.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     36.0,
+     322.0
+    ],
+    [
+     103.0,
+     299.0
+    ],
+    [
+     126.0,
+     342.0
+    ],
+    [
+     62.0,
+     365.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3009.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     108.0,
+     298.0
+    ],
+    [
+     169.0,
+     277.0
+    ],
+    [
+     190.0,
+     318.0
+    ],
+    [
+     131.0,
+     340.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2640.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     173.0,
+     277.0
+    ],
+    [
+     229.0,
+     257.0
+    ],
+    [
+     248.0,
+     297.0
+    ],
+    [
+     195.0,
+     318.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3772.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     6.0,
+     272.0
+    ],
+    [
+     76.0,
+     250.0
+    ],
+    [
+     101.0,
+     296.0
+    ],
+    [
+     34.0,
+     318.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3290.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     82.0,
+     249.0
+    ],
+    [
+     145.0,
+     230.0
+    ],
+    [
+     167.0,
+     274.0
+    ],
+    [
+     106.0,
+     294.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2887.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     150.0,
+     229.0
+    ],
+    [
+     209.0,
+     212.0
+    ],
+    [
+     228.0,
+     254.0
+    ],
+    [
+     172.0,
+     273.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 193231.5,
+   "est_rows": 12,
+   "est_cols": 8,
+   "strength": 0.846,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     0.0,
+     269.0
+    ],
+    [
+     461.0,
+     135.0
+    ],
+    [
+     573.0,
+     520.0
+    ],
+    [
+     271.0,
+     723.0
+    ]
+   ]
+  }
+ ],
+ "synth_07_9x14.png": [
+  {
+   "area_det_px2": 117695.0,
+   "est_rows": 9,
+   "est_cols": 14,
+   "strength": 0.849,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     92.0,
+     144.0
+    ],
+    [
+     489.0,
+     36.0
+    ],
+    [
+     597.0,
+     293.0
+    ],
+    [
+     197.0,
+     414.0
+    ]
+   ]
+  }
+ ],
+ "synth_08_15x10.png": [
+  {
+   "area_det_px2": 193667.5,
+   "est_rows": 15,
+   "est_cols": 10,
+   "strength": 0.789,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     0.0,
+     262.0
+    ],
+    [
+     393.0,
+     103.0
+    ],
+    [
+     578.0,
+     570.0
+    ],
+    [
+     204.0,
+     671.0
+    ]
+   ]
+  }
+ ],
+ "synth_09_11x16.png": [
+  {
+   "area_det_px2": 111475.0,
+   "est_rows": 11,
+   "est_cols": 16,
+   "strength": 0.856,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     151.0,
+     98.0
+    ],
+    [
+     515.0,
+     151.0
+    ],
+    [
+     530.0,
+     441.0
+    ],
+    [
+     120.0,
+     378.0
+    ]
+   ]
+  }
+ ],
+ "synth_10_16x11.png": [
+  {
+   "area_det_px2": 2895.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     585.0,
+     296.0
+    ],
+    [
+     631.0,
+     314.0
+    ],
+    [
+     603.0,
+     366.0
+    ],
+    [
+     559.0,
+     348.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3103.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     563.0,
+     218.0
+    ],
+    [
+     610.0,
+     233.0
+    ],
+    [
+     583.0,
+     291.0
+    ],
+    [
+     538.0,
+     274.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 2863.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     515.0,
+     201.0
+    ],
+    [
+     559.0,
+     217.0
+    ],
+    [
+     535.0,
+     273.0
+    ],
+    [
+     492.0,
+     257.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 231996.0,
+   "est_rows": 16,
+   "est_cols": 11,
+   "strength": 0.741,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     198.0,
+     93.0
+    ],
+    [
+     639.0,
+     238.0
+    ],
+    [
+     362.0,
+     826.0
+    ],
+    [
+     119.0,
+     649.0
+    ]
+   ]
+  }
+ ],
+ "synth_11_10x15.png": [
+  {
+   "area_det_px2": 87009.5,
+   "est_rows": 10,
+   "est_cols": 15,
+   "strength": 0.847,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     180.0,
+     98.0
+    ],
+    [
+     508.0,
+     182.0
+    ],
+    [
+     464.0,
+     460.0
+    ],
+    [
+     111.0,
+     286.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_00_empty_frame.png": [
+  {
+   "area_det_px2": 38170.5,
+   "est_rows": 16,
+   "est_cols": 11,
+   "strength": 0.186,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.19 < 0.5, about 16x11)",
+   "corners_det": [
+    [
+     255.0,
+     47.0
+    ],
+    [
+     452.0,
+     125.0
+    ],
+    [
+     391.0,
+     297.0
+    ],
+    [
+     192.0,
+     204.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 40351.0,
+   "est_rows": 8,
+   "est_cols": 10,
+   "strength": 0.187,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.19 < 0.5, about 8x10)",
+   "corners_det": [
+    [
+     253.0,
+     44.0
+    ],
+    [
+     455.0,
+     123.0
+    ],
+    [
+     394.0,
+     300.0
+    ],
+    [
+     189.0,
+     206.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_01_empty_frame.png": [
+  {
+   "area_det_px2": 37602.5,
+   "est_rows": 10,
+   "est_cols": 16,
+   "strength": 0.266,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.27 < 0.5, about 10x16)",
+   "corners_det": [
+    [
+     221.0,
+     87.0
+    ],
+    [
+     418.0,
+     82.0
+    ],
+    [
+     422.0,
+     278.0
+    ],
+    [
+     247.0,
+     290.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 39582.0,
+   "est_rows": 10,
+   "est_cols": 17,
+   "strength": 0.252,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.25 < 0.5, about 10x17)",
+   "corners_det": [
+    [
+     218.0,
+     84.0
+    ],
+    [
+     421.0,
+     80.0
+    ],
+    [
+     424.0,
+     281.0
+    ],
+    [
+     244.0,
+     292.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 69566.5,
+   "est_rows": 16,
+   "est_cols": 8,
+   "strength": 0.01,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.01 < 0.5, about 16x8)",
+   "corners_det": [
+    [
+     191.0,
+     41.0
+    ],
+    [
+     439.0,
+     37.0
+    ],
+    [
+     442.0,
+     334.0
+    ],
+    [
+     233.0,
+     350.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 73538.0,
+   "est_rows": 16,
+   "est_cols": 8,
+   "strength": 0.011,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.01 < 0.5, about 16x8)",
+   "corners_det": [
+    [
+     188.0,
+     42.0
+    ],
+    [
+     440.0,
+     36.0
+    ],
+    [
+     443.0,
+     333.0
+    ],
+    [
+     232.0,
+     353.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_02_frame_text.png": [
+  {
+   "area_det_px2": 33769.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     207.0,
+     79.0
+    ],
+    [
+     390.0,
+     47.0
+    ],
+    [
+     410.0,
+     224.0
+    ],
+    [
+     215.0,
+     251.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 35600.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     205.0,
+     76.0
+    ],
+    [
+     392.0,
+     44.0
+    ],
+    [
+     412.0,
+     227.0
+    ],
+    [
+     212.0,
+     253.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3782.5,
+   "est_rows": 15,
+   "est_cols": 8,
+   "strength": 0.015,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.02 < 0.5, about 15x8)",
+   "corners_det": [
+    [
+     183.0,
+     50.0
+    ],
+    [
+     410.0,
+     8.0
+    ],
+    [
+     442.0,
+     289.0
+    ],
+    [
+     196.0,
+     317.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_03_frame_text.png": [
+  {
+   "area_det_px2": 33666.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     243.0,
+     62.0
+    ],
+    [
+     417.0,
+     66.0
+    ],
+    [
+     392.0,
+     251.0
+    ],
+    [
+     201.0,
+     239.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 35485.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     240.0,
+     60.0
+    ],
+    [
+     419.0,
+     63.0
+    ],
+    [
+     395.0,
+     253.0
+    ],
+    [
+     199.0,
+     243.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3782.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     231.0,
+     27.0
+    ],
+    [
+     443.0,
+     32.0
+    ],
+    [
+     408.0,
+     325.0
+    ],
+    [
+     177.0,
+     306.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_04_table_empty.png": [
+  {
+   "area_det_px2": 40953.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.871,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     214.0,
+     79.0
+    ],
+    [
+     429.0,
+     84.0
+    ],
+    [
+     422.0,
+     270.0
+    ],
+    [
+     209.0,
+     271.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 43219.5,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.864,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     211.0,
+     77.0
+    ],
+    [
+     432.0,
+     81.0
+    ],
+    [
+     424.0,
+     274.0
+    ],
+    [
+     205.0,
+     273.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 74897.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     193.0,
+     39.0
+    ],
+    [
+     455.0,
+     49.0
+    ],
+    [
+     440.0,
+     331.0
+    ],
+    [
+     182.0,
+     330.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 79321.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     191.0,
+     39.0
+    ],
+    [
+     458.0,
+     46.0
+    ],
+    [
+     441.0,
+     333.0
+    ],
+    [
+     181.0,
+     334.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_05_table_empty.png": [
+  {
+   "area_det_px2": 41836.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.888,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     223.0,
+     64.0
+    ],
+    [
+     429.0,
+     73.0
+    ],
+    [
+     423.0,
+     277.0
+    ],
+    [
+     229.0,
+     274.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 44127.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.88,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     220.0,
+     61.0
+    ],
+    [
+     432.0,
+     71.0
+    ],
+    [
+     427.0,
+     279.0
+    ],
+    [
+     226.0,
+     276.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_06_scattered.png": [
+  {
+   "area_det_px2": 38265.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     200.0,
+     108.0
+    ],
+    [
+     375.0,
+     49.0
+    ],
+    [
+     446.0,
+     242.0
+    ],
+    [
+     262.0,
+     296.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 40394.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     197.0,
+     106.0
+    ],
+    [
+     377.0,
+     46.0
+    ],
+    [
+     449.0,
+     245.0
+    ],
+    [
+     260.0,
+     299.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_07_scattered.png": [
+  {
+   "area_det_px2": 29940.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     250.0,
+     87.0
+    ],
+    [
+     445.0,
+     112.0
+    ],
+    [
+     385.0,
+     277.0
+    ],
+    [
+     228.0,
+     246.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 31804.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     247.0,
+     84.0
+    ],
+    [
+     449.0,
+     110.0
+    ],
+    [
+     386.0,
+     280.0
+    ],
+    [
+     226.0,
+     249.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 53627.0,
+   "est_rows": 12,
+   "est_cols": 8,
+   "strength": 0.061,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.06 < 0.5, about 12x8)",
+   "corners_det": [
+    [
+     235.0,
+     44.0
+    ],
+    [
+     461.0,
+     70.0
+    ],
+    [
+     387.0,
+     321.0
+    ],
+    [
+     208.0,
+     284.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_08_too_small.png": [
+  {
+   "area_det_px2": 38966.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of about 6x6 cells (strength 0.76), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     180.0,
+     108.0
+    ],
+    [
+     352.0,
+     29.0
+    ],
+    [
+     450.0,
+     214.0
+    ],
+    [
+     265.0,
+     282.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 41798.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of about 6x6 cells (strength 0.75), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     179.0,
+     104.0
+    ],
+    [
+     352.0,
+     24.0
+    ],
+    [
+     455.0,
+     216.0
+    ],
+    [
+     263.0,
+     286.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_09_too_small.png": [
+  {
+   "area_det_px2": 38022.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of about 6x6 cells (strength 0.74), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     307.0,
+     32.0
+    ],
+    [
+     451.0,
+     122.0
+    ],
+    [
+     398.0,
+     299.0
+    ],
+    [
+     199.0,
+     214.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 40967.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of about 6x6 cells (strength 0.74), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     305.0,
+     28.0
+    ],
+    [
+     454.0,
+     121.0
+    ],
+    [
+     400.0,
+     304.0
+    ],
+    [
+     193.0,
+     216.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_10_too_small.png": [
+  {
+   "area_det_px2": 43626.5,
+   "est_rows": 7,
+   "est_cols": 7,
+   "strength": 0.796,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of 7x7 cells (strength 0.80), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     191.0,
+     86.0
+    ],
+    [
+     415.0,
+     65.0
+    ],
+    [
+     438.0,
+     265.0
+    ],
+    [
+     236.0,
+     285.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 46432.5,
+   "est_rows": 7,
+   "est_cols": 7,
+   "strength": 0.798,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of 7x7 cells (strength 0.80), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     188.0,
+     81.0
+    ],
+    [
+     419.0,
+     62.0
+    ],
+    [
+     441.0,
+     269.0
+    ],
+    [
+     233.0,
+     288.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 77956.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     178.0,
+     41.0
+    ],
+    [
+     435.0,
+     19.0
+    ],
+    [
+     461.0,
+     321.0
+    ],
+    [
+     228.0,
+     344.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 81896.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     177.0,
+     42.0
+    ],
+    [
+     435.0,
+     16.0
+    ],
+    [
+     462.0,
+     323.0
+    ],
+    [
+     226.0,
+     345.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_11_too_small.png": [
+  {
+   "area_det_px2": 39865.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of about 7x7 cells (strength 0.83), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     201.0,
+     87.0
+    ],
+    [
+     371.0,
+     26.0
+    ],
+    [
+     457.0,
+     194.0
+    ],
+    [
+     264.0,
+     290.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 42554.5,
+   "est_rows": 7,
+   "est_cols": 7,
+   "strength": 0.826,
+   "valid": false,
+   "selected": false,
+   "reason": "periodic structure of 7x7 cells (strength 0.83), outside the supported 8-16 range",
+   "corners_det": [
+    [
+     197.0,
+     85.0
+    ],
+    [
+     372.0,
+     22.0
+    ],
+    [
+     460.0,
+     197.0
+    ],
+    [
+     262.0,
+     295.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_14_paper_text_only.png": [
+  {
+   "area_det_px2": 55233.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     205.0,
+     37.0
+    ],
+    [
+     425.0,
+     33.0
+    ],
+    [
+     434.0,
+     290.0
+    ],
+    [
+     244.0,
+     315.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 58675.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     204.0,
+     38.0
+    ],
+    [
+     426.0,
+     32.0
+    ],
+    [
+     436.0,
+     291.0
+    ],
+    [
+     242.0,
+     316.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_15_paper_text_only.png": [
+  {
+   "area_det_px2": 70665.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     240.0,
+     26.0
+    ],
+    [
+     453.0,
+     36.0
+    ],
+    [
+     405.0,
+     343.0
+    ],
+    [
+     178.0,
+     344.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 75138.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     239.0,
+     25.0
+    ],
+    [
+     457.0,
+     34.0
+    ],
+    [
+     405.0,
+     346.0
+    ],
+    [
+     181.0,
+     353.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_16_several_boxes.png": [
+  {
+   "area_det_px2": 11035.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     226.0,
+     217.0
+    ],
+    [
+     423.0,
+     178.0
+    ],
+    [
+     431.0,
+     231.0
+    ],
+    [
+     233.0,
+     268.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 12363.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     222.0,
+     216.0
+    ],
+    [
+     424.0,
+     173.0
+    ],
+    [
+     434.0,
+     233.0
+    ],
+    [
+     232.0,
+     272.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 11014.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     213.0,
+     150.0
+    ],
+    [
+     410.0,
+     108.0
+    ],
+    [
+     418.0,
+     161.0
+    ],
+    [
+     221.0,
+     202.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 12346.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     209.0,
+     149.0
+    ],
+    [
+     411.0,
+     103.0
+    ],
+    [
+     422.0,
+     162.0
+    ],
+    [
+     219.0,
+     205.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 10996.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     200.0,
+     83.0
+    ],
+    [
+     396.0,
+     37.0
+    ],
+    [
+     404.0,
+     91.0
+    ],
+    [
+     208.0,
+     134.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 12328.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     198.0,
+     81.0
+    ],
+    [
+     398.0,
+     33.0
+    ],
+    [
+     408.0,
+     92.0
+    ],
+    [
+     206.0,
+     137.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 3612.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     177.0,
+     45.0
+    ],
+    [
+     417.0,
+     1.0
+    ],
+    [
+     463.0,
+     303.0
+    ],
+    [
+     227.0,
+     347.0
+    ]
+   ]
+  }
+ ],
+ "rej_neg_17_several_boxes.png": [
+  {
+   "area_det_px2": 11975.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     220.0,
+     159.0
+    ],
+    [
+     421.0,
+     241.0
+    ],
+    [
+     408.0,
+     293.0
+    ],
+    [
+     203.0,
+     206.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 13424.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     219.0,
+     155.0
+    ],
+    [
+     424.0,
+     240.0
+    ],
+    [
+     409.0,
+     297.0
+    ],
+    [
+     198.0,
+     206.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 10562.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     247.0,
+     100.0
+    ],
+    [
+     440.0,
+     178.0
+    ],
+    [
+     428.0,
+     226.0
+    ],
+    [
+     230.0,
+     144.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 11918.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     246.0,
+     96.0
+    ],
+    [
+     443.0,
+     177.0
+    ],
+    [
+     429.0,
+     230.0
+    ],
+    [
+     227.0,
+     145.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 9377.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     271.0,
+     46.0
+    ],
+    [
+     458.0,
+     120.0
+    ],
+    [
+     446.0,
+     164.0
+    ],
+    [
+     256.0,
+     87.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_18_grid_8x8.png": [
+  {
+   "area_det_px2": 33242.0,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.847,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     235.0,
+     83.0
+    ],
+    [
+     434.0,
+     75.0
+    ],
+    [
+     423.0,
+     249.0
+    ],
+    [
+     234.0,
+     247.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 35303.0,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.855,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     231.0,
+     81.0
+    ],
+    [
+     436.0,
+     70.0
+    ],
+    [
+     425.0,
+     252.0
+    ],
+    [
+     231.0,
+     250.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 60357.0,
+   "est_rows": 12,
+   "est_cols": 10,
+   "strength": 0.095,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.09 < 0.5, about 12x10)",
+   "corners_det": [
+    [
+     213.0,
+     51.0
+    ],
+    [
+     457.0,
+     35.0
+    ],
+    [
+     442.0,
+     301.0
+    ],
+    [
+     217.0,
+     298.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 64114.5,
+   "est_rows": 12,
+   "est_cols": 10,
+   "strength": 0.097,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.10 < 0.5, about 12x10)",
+   "corners_det": [
+    [
+     211.0,
+     50.0
+    ],
+    [
+     458.0,
+     31.0
+    ],
+    [
+     443.0,
+     301.0
+    ],
+    [
+     217.0,
+     300.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_19_grid_10x12.png": [
+  {
+   "area_det_px2": 37025.0,
+   "est_rows": 10,
+   "est_cols": 12,
+   "strength": 0.859,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     217.0,
+     61.0
+    ],
+    [
+     430.0,
+     68.0
+    ],
+    [
+     429.0,
+     247.0
+    ],
+    [
+     241.0,
+     247.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 38996.5,
+   "est_rows": 10,
+   "est_cols": 12,
+   "strength": 0.859,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     215.0,
+     57.0
+    ],
+    [
+     433.0,
+     66.0
+    ],
+    [
+     431.0,
+     250.0
+    ],
+    [
+     238.0,
+     249.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 79350.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     187.0,
+     7.0
+    ],
+    [
+     456.0,
+     22.0
+    ],
+    [
+     446.0,
+     340.0
+    ],
+    [
+     228.0,
+     339.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 83733.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     184.0,
+     6.0
+    ],
+    [
+     458.0,
+     21.0
+    ],
+    [
+     449.0,
+     338.0
+    ],
+    [
+     226.0,
+     341.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_20_grid_12x12.png": [
+  {
+   "area_det_px2": 40758.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.887,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     202.0,
+     140.0
+    ],
+    [
+     380.0,
+     29.0
+    ],
+    [
+     436.0,
+     248.0
+    ],
+    [
+     294.0,
+     335.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 42852.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.886,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     199.0,
+     138.0
+    ],
+    [
+     381.0,
+     25.0
+    ],
+    [
+     438.0,
+     250.0
+    ],
+    [
+     292.0,
+     338.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_21_grid_14x14.png": [
+  {
+   "area_det_px2": 39851.5,
+   "est_rows": 14,
+   "est_cols": 14,
+   "strength": 0.905,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     256.0,
+     31.0
+    ],
+    [
+     440.0,
+     101.0
+    ],
+    [
+     394.0,
+     296.0
+    ],
+    [
+     205.0,
+     222.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 41829.0,
+   "est_rows": 14,
+   "est_cols": 14,
+   "strength": 0.911,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     254.0,
+     28.0
+    ],
+    [
+     443.0,
+     99.0
+    ],
+    [
+     396.0,
+     299.0
+    ],
+    [
+     202.0,
+     223.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_22_grid_16x16.png": [
+  {
+   "area_det_px2": 36075.0,
+   "est_rows": 16,
+   "est_cols": 16,
+   "strength": 0.911,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     217.0,
+     78.0
+    ],
+    [
+     402.0,
+     67.0
+    ],
+    [
+     438.0,
+     252.0
+    ],
+    [
+     241.0,
+     263.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 37837.0,
+   "est_rows": 16,
+   "est_cols": 16,
+   "strength": 0.918,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     215.0,
+     75.0
+    ],
+    [
+     404.0,
+     65.0
+    ],
+    [
+     441.0,
+     254.0
+    ],
+    [
+     239.0,
+     265.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_23_outer_box_8x8.png": [
+  {
+   "area_det_px2": 10055.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     211.0,
+     260.0
+    ],
+    [
+     421.0,
+     288.0
+    ],
+    [
+     420.0,
+     334.0
+    ],
+    [
+     209.0,
+     306.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 38476.5,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.85,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     244.0,
+     47.0
+    ],
+    [
+     426.0,
+     78.0
+    ],
+    [
+     417.0,
+     274.0
+    ],
+    [
+     218.0,
+     245.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 40624.5,
+   "est_rows": 8,
+   "est_cols": 8,
+   "strength": 0.852,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     241.0,
+     45.0
+    ],
+    [
+     428.0,
+     75.0
+    ],
+    [
+     421.0,
+     277.0
+    ],
+    [
+     215.0,
+     247.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 45396.5,
+   "est_rows": 9,
+   "est_cols": 9,
+   "strength": 0.217,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.22 < 0.5, about 9x9)",
+   "corners_det": [
+    [
+     235.0,
+     41.0
+    ],
+    [
+     435.0,
+     74.0
+    ],
+    [
+     427.0,
+     287.0
+    ],
+    [
+     206.0,
+     255.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 58465.5,
+   "est_rows": 11,
+   "est_cols": 9,
+   "strength": 0.155,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.15 < 0.5, about 11x9)",
+   "corners_det": [
+    [
+     232.0,
+     39.0
+    ],
+    [
+     437.0,
+     72.0
+    ],
+    [
+     422.0,
+     337.0
+    ],
+    [
+     204.0,
+     307.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 71815.5,
+   "est_rows": 17,
+   "est_cols": 10,
+   "strength": 0.107,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.11 < 0.5, about 17x10)",
+   "corners_det": [
+    [
+     229.0,
+     9.0
+    ],
+    [
+     446.0,
+     46.0
+    ],
+    [
+     436.0,
+     348.0
+    ],
+    [
+     187.0,
+     312.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 75480.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     228.0,
+     8.0
+    ],
+    [
+     447.0,
+     45.0
+    ],
+    [
+     437.0,
+     348.0
+    ],
+    [
+     186.0,
+     314.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_24_outer_box_10x12.png": [
+  {
+   "area_det_px2": 11173.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     224.0,
+     289.0
+    ],
+    [
+     447.0,
+     261.0
+    ],
+    [
+     453.0,
+     309.0
+    ],
+    [
+     229.0,
+     337.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 12454.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     222.0,
+     287.0
+    ],
+    [
+     449.0,
+     259.0
+    ],
+    [
+     456.0,
+     310.0
+    ],
+    [
+     227.0,
+     339.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 35752.0,
+   "est_rows": 10,
+   "est_cols": 12,
+   "strength": 0.873,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     200.0,
+     74.0
+    ],
+    [
+     404.0,
+     45.0
+    ],
+    [
+     433.0,
+     212.0
+    ],
+    [
+     224.0,
+     242.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 37580.0,
+   "est_rows": 10,
+   "est_cols": 12,
+   "strength": 0.878,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     198.0,
+     72.0
+    ],
+    [
+     406.0,
+     43.0
+    ],
+    [
+     435.0,
+     215.0
+    ],
+    [
+     221.0,
+     244.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 43636.0,
+   "est_rows": 11,
+   "est_cols": 13,
+   "strength": 0.339,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.34 < 0.5, about 11x13)",
+   "corners_det": [
+    [
+     188.0,
+     71.0
+    ],
+    [
+     414.0,
+     38.0
+    ],
+    [
+     446.0,
+     222.0
+    ],
+    [
+     213.0,
+     254.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 45429.5,
+   "est_rows": 11,
+   "est_cols": 13,
+   "strength": 0.213,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.21 < 0.5, about 11x13)",
+   "corners_det": [
+    [
+     186.0,
+     68.0
+    ],
+    [
+     417.0,
+     36.0
+    ],
+    [
+     448.0,
+     225.0
+    ],
+    [
+     212.0,
+     257.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 80753.0,
+   "est_rows": 10,
+   "est_cols": 14,
+   "strength": 0.168,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.17 < 0.5, about 10x14)",
+   "corners_det": [
+    [
+     178.0,
+     38.0
+    ],
+    [
+     421.0,
+     3.0
+    ],
+    [
+     461.0,
+     317.0
+    ],
+    [
+     213.0,
+     351.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 84997.0,
+   "est_rows": 10,
+   "est_cols": 14,
+   "strength": 0.149,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.15 < 0.5, about 10x14)",
+   "corners_det": [
+    [
+     176.0,
+     37.0
+    ],
+    [
+     422.0,
+     3.0
+    ],
+    [
+     462.0,
+     317.0
+    ],
+    [
+     211.0,
+     353.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_25_outer_box_12x12.png": [
+  {
+   "area_det_px2": 10032.5,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     246.0,
+     308.0
+    ],
+    [
+     445.0,
+     240.0
+    ],
+    [
+     455.0,
+     282.0
+    ],
+    [
+     253.0,
+     354.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 35167.5,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.896,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     211.0,
+     105.0
+    ],
+    [
+     384.0,
+     56.0
+    ],
+    [
+     435.0,
+     227.0
+    ],
+    [
+     248.0,
+     293.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 36868.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.899,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     209.0,
+     103.0
+    ],
+    [
+     386.0,
+     54.0
+    ],
+    [
+     438.0,
+     228.0
+    ],
+    [
+     246.0,
+     296.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 42156.5,
+   "est_rows": 13,
+   "est_cols": 13,
+   "strength": 0.323,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.32 < 0.5, about 13x13)",
+   "corners_det": [
+    [
+     201.0,
+     102.0
+    ],
+    [
+     391.0,
+     49.0
+    ],
+    [
+     448.0,
+     234.0
+    ],
+    [
+     240.0,
+     309.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_26_outer_box_14x10.png": [
+  {
+   "area_det_px2": 8235.0,
+   "est_rows": 0,
+   "est_cols": 0,
+   "strength": 0.0,
+   "valid": false,
+   "selected": false,
+   "reason": "no regular periodic pattern in rows/columns (not a grid)",
+   "corners_det": [
+    [
+     212.0,
+     257.0
+    ],
+    [
+     415.0,
+     281.0
+    ],
+    [
+     412.0,
+     322.0
+    ],
+    [
+     213.0,
+     298.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 27884.0,
+   "est_rows": 14,
+   "est_cols": 10,
+   "strength": 0.874,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     263.0,
+     57.0
+    ],
+    [
+     406.0,
+     73.0
+    ],
+    [
+     383.0,
+     268.0
+    ],
+    [
+     245.0,
+     249.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 29422.5,
+   "est_rows": 14,
+   "est_cols": 10,
+   "strength": 0.887,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     259.0,
+     56.0
+    ],
+    [
+     408.0,
+     71.0
+    ],
+    [
+     385.0,
+     270.0
+    ],
+    [
+     243.0,
+     251.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 34438.0,
+   "est_rows": 15,
+   "est_cols": 11,
+   "strength": 0.277,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.28 < 0.5, about 15x11)",
+   "corners_det": [
+    [
+     252.0,
+     51.0
+    ],
+    [
+     418.0,
+     68.0
+    ],
+    [
+     393.0,
+     277.0
+    ],
+    [
+     234.0,
+     255.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 45309.0,
+   "est_rows": 17,
+   "est_cols": 13,
+   "strength": 0.238,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.24 < 0.5, about 17x13)",
+   "corners_det": [
+    [
+     250.0,
+     48.0
+    ],
+    [
+     420.0,
+     66.0
+    ],
+    [
+     412.0,
+     326.0
+    ],
+    [
+     207.0,
+     298.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_27_inner_lines_9x9.png": [
+  {
+   "area_det_px2": 43223.0,
+   "est_rows": 9,
+   "est_cols": 9,
+   "strength": 0.867,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     193.0,
+     85.0
+    ],
+    [
+     396.0,
+     31.0
+    ],
+    [
+     447.0,
+     224.0
+    ],
+    [
+     237.0,
+     281.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 45562.5,
+   "est_rows": 9,
+   "est_cols": 9,
+   "strength": 0.871,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     190.0,
+     83.0
+    ],
+    [
+     399.0,
+     28.0
+    ],
+    [
+     450.0,
+     227.0
+    ],
+    [
+     234.0,
+     284.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_28_inner_lines_12x12.png": [
+  {
+   "area_det_px2": 39260.0,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.892,
+   "valid": true,
+   "selected": true,
+   "reason": "",
+   "corners_det": [
+    [
+     280.0,
+     28.0
+    ],
+    [
+     450.0,
+     103.0
+    ],
+    [
+     386.0,
+     281.0
+    ],
+    [
+     197.0,
+     235.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 41288.5,
+   "est_rows": 12,
+   "est_cols": 12,
+   "strength": 0.892,
+   "valid": true,
+   "selected": false,
+   "reason": "",
+   "corners_det": [
+    [
+     278.0,
+     25.0
+    ],
+    [
+     453.0,
+     102.0
+    ],
+    [
+     387.0,
+     284.0
+    ],
+    [
+     194.0,
+     238.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_29_occluded_12x12.png": [
+  {
+   "area_det_px2": 1721.5,
+   "est_rows": 12,
+   "est_cols": 13,
+   "strength": 0.895,
+   "valid": false,
+   "selected": false,
+   "reason": "a side of the outline has no consistent edge (partly occluded or not a frame)",
+   "corners_det": [
+    [
+     191.0,
+     130.0
+    ],
+    [
+     360.0,
+     21.0
+    ],
+    [
+     453.0,
+     211.0
+    ],
+    [
+     273.0,
+     305.0
+    ]
+   ]
+  }
+ ],
+ "rej_pos_30_occluded_10x10.png": [
+  {
+   "area_det_px2": 2077.0,
+   "est_rows": 10,
+   "est_cols": 10,
+   "strength": 0.891,
+   "valid": false,
+   "selected": false,
+   "reason": "a side of the outline has no consistent edge (partly occluded or not a frame)",
+   "corners_det": [
+    [
+     219.0,
+     54.0
+    ],
+    [
+     416.0,
+     90.0
+    ],
+    [
+     405.0,
+     304.0
+    ],
+    [
+     201.0,
+     265.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 73741.0,
+   "est_rows": 15,
+   "est_cols": 12,
+   "strength": 0.319,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.32 < 0.5, about 15x12)",
+   "corners_det": [
+    [
+     204.0,
+     13.0
+    ],
+    [
+     437.0,
+     57.0
+    ],
+    [
+     414.0,
+     356.0
+    ],
+    [
+     178.0,
+     325.0
+    ]
+   ]
+  },
+  {
+   "area_det_px2": 77735.5,
+   "est_rows": 15,
+   "est_cols": 12,
+   "strength": 0.322,
+   "valid": false,
+   "selected": false,
+   "reason": "weak periodicity (strength 0.32 < 0.5, about 15x12)",
+   "corners_det": [
+    [
+     204.0,
+     11.0
+    ],
+    [
+     437.0,
+     55.0
+    ],
+    [
+     415.0,
+     357.0
+    ],
+    [
+     176.0,
+     326.0
+    ]
+   ]
+  }
+ ]
+}
