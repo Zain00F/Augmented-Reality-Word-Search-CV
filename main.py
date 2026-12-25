@@ -170,7 +170,7 @@ def main(argv: list[str] | None = None) -> None:
         last_tracking = TrackingResult(state=TrackerState.SEARCH)
         last_lk_pts = None
         last_grid_shape = None
-        last_sheet_letters = None
+        nonlocal last_sheet_letters
 
     with CycleLogger(log_path=args.log_file, enabled=not args.no_log, verbose=args.verbose_log) as logger, Video(source=args.source, cfg=video_cfg) as src, ReadScheduler(
         lambda rg: analyze(rg, words, tolerant=True, matcher=matcher, search_results=False),
@@ -229,6 +229,7 @@ def main(argv: list[str] | None = None) -> None:
                         continue
 
                     timings = StageTimings()
+                    words_updated = False
 
                     # T1: Preprocessing
                     t0 = time.perf_counter()

@@ -24,9 +24,10 @@ VIDEOSOURCE_DIR = [
     str(IMGS_DIR / "1_solution.png"),     # 2: Single image
     str(IMGS_DIR / "2_solution.jpg"),     # 3: Single image
 ]
-
-IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
-
+IMAGE_EXTS = {
+    ".png", ".jpg", ".jpeg",
+    ".bmp", ".webp", ".tiff", ".tif"
+}
 
 # ---------------------------------------------------------------------------
 # T1 — Video configuration
@@ -345,7 +346,7 @@ T3_REREAD_EVERY_FRAMES = 15
 
 @dataclass(frozen=True)
 class AROverlayConfig:
-    alpha: float = 0.42
+    alpha: float = 0.65
     line_thickness_ratio: float = 0.72
     pose_ema_alpha: float = 0.35
     pose_snap_px: float = 25.0
