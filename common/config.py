@@ -330,7 +330,7 @@ ALIGN_MIN_VALID_FRACTION = 0.40
 # ---------------------------------------------------------------------------
 
 # One word per line. Put the words printed under the puzzle here.
-WORDS_PATH = BASE_DIR / "data" / "words5.txt"
+WORDS_PATH = BASE_DIR / "data" / "words4.txt"
 
 # main.py reads the grid once, keeps the result, and reads again every N frames.
 T3_REREAD_EVERY_FRAMES = 15

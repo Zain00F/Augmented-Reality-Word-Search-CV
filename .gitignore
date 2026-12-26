@@ -1,5 +1,4 @@
 *
-imgs
 **/*.pyc
 !t*
 !*.py
@@ -12,3 +11,5 @@ imgs
 !ar_wordsearch
 !results/
 !results/**
+!imgs/
+!imgs/**

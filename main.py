@@ -153,6 +153,7 @@ def main(argv: list[str] | None = None) -> None:
     word_results: list[WordResult] = [WordResult(w, False) for w in words]
     last_sheet_letters: np.ndarray | None = None
     last_rendered: np.ndarray | None = None
+    last_view: np.ndarray | None = None
     last_packet: FramePacket | None = None
     last_tracking = TrackingResult(state=TrackerState.SEARCH)
     last_lk_pts: np.ndarray | None = None
@@ -202,6 +203,7 @@ def main(argv: list[str] | None = None) -> None:
                                     t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
                                     toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
                                 )
+                                last_view = view
                                 cv.imshow(window_name, view)
 
                         pkey = cv.waitKey(30) & 0xFF
@@ -217,8 +219,8 @@ def main(argv: list[str] | None = None) -> None:
                             toast, toast_until = "Restarted", time.perf_counter() + UI_CFG.toast_duration_sec
                             restarted = True
                             break
-                        elif pkey == keys.snapshot and last_rendered is not None:
-                            toast, toast_until = src.save_snapshot(last_rendered), time.perf_counter() + UI_CFG.toast_duration_sec
+                        elif pkey == keys.snapshot and last_view is not None:
+                            toast, toast_until = src.save_snapshot(last_view), time.perf_counter() + UI_CFG.toast_duration_sec
                         elif pkey == keys.debug:
                             debug_mode = not debug_mode
 
@@ -371,6 +373,7 @@ def main(argv: list[str] | None = None) -> None:
                         t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
                         toast=active_toast, lk_points=disp_lk, grid_shape=grid_shape,
                     )
+                    last_view = view
                     timings.t5_ms += (time.perf_counter() - t0) * 1000.0
                     last_timings = timings
 
@@ -406,7 +409,7 @@ def main(argv: list[str] | None = None) -> None:
                         restarted = True
                         break
                     elif key == keys.snapshot:
-                        toast, toast_until = src.save_snapshot(rendered), time.perf_counter() + UI_CFG.toast_duration_sec
+                        toast, toast_until = src.save_snapshot(view), time.perf_counter() + UI_CFG.toast_duration_sec
                     elif key == keys.debug:
                         debug_mode = not debug_mode
 
@@ -433,6 +436,7 @@ def main(argv: list[str] | None = None) -> None:
                             t2_ratio=None if src.is_single_image else tracker.stats.detect_ratio,
                             toast=active_toast, lk_points=last_lk_pts, grid_shape=last_grid_shape,
                         )
+                        last_view = view
                         cv.imshow(window_name, view)
 
                     ekey = cv.waitKey(30) & 0xFF
@@ -444,8 +448,8 @@ def main(argv: list[str] | None = None) -> None:
                         prev_time = time.perf_counter()
                         toast, toast_until = "Restarted", time.perf_counter() + UI_CFG.toast_duration_sec
                         break
-                    elif ekey == keys.snapshot and last_rendered is not None:
-                        toast, toast_until = src.save_snapshot(last_rendered), time.perf_counter() + UI_CFG.toast_duration_sec
+                    elif ekey == keys.snapshot and last_view is not None:
+                        toast, toast_until = src.save_snapshot(last_view), time.perf_counter() + UI_CFG.toast_duration_sec
                     elif ekey == keys.debug:
                         debug_mode = not debug_mode
         finally:
