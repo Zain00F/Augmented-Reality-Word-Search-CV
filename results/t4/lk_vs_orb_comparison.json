@@ -1,0 +1,156 @@
+[
+  {
+    "scenario": "Smooth motion (149f)",
+    "method": "LK Optical Flow",
+    "tracked": 149,
+    "total": 149,
+    "mean_err_px": 0.57,
+    "max_err_px": 1.51,
+    "med_ms": 6.24,
+    "mean_inliers": 141.0,
+    "end": "completed"
+  },
+  {
+    "scenario": "Smooth motion (149f)",
+    "method": "ORB Features",
+    "tracked": 149,
+    "total": 149,
+    "mean_err_px": 1.31,
+    "max_err_px": 3.54,
+    "med_ms": 14.34,
+    "mean_inliers": 60.8,
+    "end": "completed"
+  },
+  {
+    "scenario": "360 deg rotation (240f)",
+    "method": "LK Optical Flow",
+    "tracked": 240,
+    "total": 240,
+    "mean_err_px": 3.46,
+    "max_err_px": 5.46,
+    "med_ms": 5.78,
+    "mean_inliers": 128.2,
+    "end": "completed"
+  },
+  {
+    "scenario": "360 deg rotation (240f)",
+    "method": "ORB Features",
+    "tracked": 240,
+    "total": 240,
+    "mean_err_px": 2.53,
+    "max_err_px": 5.51,
+    "med_ms": 14.82,
+    "mean_inliers": 80.7,
+    "end": "completed"
+  },
+  {
+    "scenario": "Gradual tilt (69f)",
+    "method": "LK Optical Flow",
+    "tracked": 69,
+    "total": 69,
+    "mean_err_px": 1.16,
+    "max_err_px": 2.67,
+    "med_ms": 6.14,
+    "mean_inliers": 144.5,
+    "end": "completed"
+  },
+  {
+    "scenario": "Gradual tilt (69f)",
+    "method": "ORB Features",
+    "tracked": 38,
+    "total": 69,
+    "mean_err_px": 1.17,
+    "max_err_px": 2.74,
+    "med_ms": 15.15,
+    "mean_inliers": 83.9,
+    "end": "LOST (low_inliers)"
+  },
+  {
+    "scenario": "Hard shadow (119f)",
+    "method": "LK Optical Flow",
+    "tracked": 119,
+    "total": 119,
+    "mean_err_px": 0.39,
+    "max_err_px": 1.24,
+    "med_ms": 6.12,
+    "mean_inliers": 133.3,
+    "end": "completed"
+  },
+  {
+    "scenario": "Hard shadow (119f)",
+    "method": "ORB Features",
+    "tracked": 119,
+    "total": 119,
+    "mean_err_px": 2.75,
+    "max_err_px": 9.07,
+    "med_ms": 14.2,
+    "mean_inliers": 109.2,
+    "end": "completed"
+  },
+  {
+    "scenario": "Brightness drop 50% (99f)",
+    "method": "LK Optical Flow",
+    "tracked": 99,
+    "total": 99,
+    "mean_err_px": 0.07,
+    "max_err_px": 0.13,
+    "med_ms": 5.95,
+    "mean_inliers": 150.6,
+    "end": "completed"
+  },
+  {
+    "scenario": "Brightness drop 50% (99f)",
+    "method": "ORB Features",
+    "tracked": 99,
+    "total": 99,
+    "mean_err_px": 0.46,
+    "max_err_px": 1.11,
+    "med_ms": 12.39,
+    "mean_inliers": 193.3,
+    "end": "completed"
+  },
+  {
+    "scenario": "25% hand occlusion (139f)",
+    "method": "LK Optical Flow",
+    "tracked": 139,
+    "total": 139,
+    "mean_err_px": 1.17,
+    "max_err_px": 3.98,
+    "med_ms": 5.35,
+    "mean_inliers": 116.1,
+    "end": "completed"
+  },
+  {
+    "scenario": "25% hand occlusion (139f)",
+    "method": "ORB Features",
+    "tracked": 139,
+    "total": 139,
+    "mean_err_px": 1.23,
+    "max_err_px": 3.18,
+    "med_ms": 15.68,
+    "mean_inliers": 79.4,
+    "end": "completed"
+  },
+  {
+    "scenario": "Sudden 200px jump (1f)",
+    "method": "LK Optical Flow",
+    "tracked": 1,
+    "total": 1,
+    "mean_err_px": 0.02,
+    "max_err_px": 0.02,
+    "med_ms": 5.43,
+    "mean_inliers": 106.0,
+    "end": "completed"
+  },
+  {
+    "scenario": "Sudden 200px jump (1f)",
+    "method": "ORB Features",
+    "tracked": 1,
+    "total": 1,
+    "mean_err_px": 0.34,
+    "max_err_px": 0.34,
+    "med_ms": 14.38,
+    "mean_inliers": 253.0,
+    "end": "completed"
+  }
+]
