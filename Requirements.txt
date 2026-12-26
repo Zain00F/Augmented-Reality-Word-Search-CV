@@ -1,0 +1,7 @@
+# Python >= 3.10
+numpy>=2.1
+# Use opencv-python (not the headless build): the app opens GUI windows
+opencv-python>=4.10
+
+# Tests
+pytest>=8.0
